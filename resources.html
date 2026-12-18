@@ -7,6 +7,7 @@
   <title>المصادر التعليمية | مُتفَوّق</title>
   <link rel="icon" href="icon-512.png.png">
   <link rel="stylesheet" href="styles.css">
+
   <style>
     .resource-hero {
       background:linear-gradient(120deg,#28216f,#5146d2,#766ef0);
@@ -14,30 +15,41 @@
     }
     .resource-hero h1 {font-size:27px;margin:10px 0}
     .resource-hero p {color:#e4e2ff;line-height:1.8}
-    .resource-list {display:grid;gap:14px}
+    .resource-list {display:grid;gap:18px}
     .resource-item {
-      background:white;border:1px solid var(--line);border-radius:17px;
-      padding:19px;display:flex;align-items:center;gap:15px;
+      background:white;border:1px solid var(--line);
+      border-radius:17px;padding:19px;
     }
-    .resource-item-icon {
-      width:50px;height:50px;flex-shrink:0;border-radius:14px;
-      background:var(--pale);display:grid;place-items:center;font-size:23px;
+    .resource-item h3 {margin:0 0 8px;font-size:17px}
+    .resource-item p {
+      color:var(--muted);font-size:13px;line-height:1.8;
     }
-    .resource-item h3 {margin:0 0 7px;font-size:16px}
-    .resource-item p {margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+    .resource-video {
+      width:100%;aspect-ratio:16/9;border:0;
+      border-radius:13px;background:#111;margin-top:12px;
+    }
     .resource-action {
-      display:inline-block;margin-top:10px;color:var(--purple);
-      font-size:13px;font-weight:700;text-decoration:none;
+      display:inline-block;margin-top:10px;
+      color:var(--purple);font-weight:700;text-decoration:none;
     }
     .empty-state {
-      background:white;border:1px dashed #c9c7e8;border-radius:17px;
-      padding:35px 20px;text-align:center;color:var(--muted);line-height:2;
+      background:white;border:1px dashed #c9c7e8;
+      border-radius:17px;padding:35px 20px;
+      text-align:center;color:var(--muted);line-height:2;
     }
-    .empty-state strong {display:block;color:var(--ink);font-size:17px;margin-bottom:8px}
+    .empty-state strong {
+      display:block;color:var(--ink);
+      font-size:17px;margin-bottom:8px;
+    }
+    .resource-label {
+      display:inline-block;background:#eef0ff;
+      color:#4338ca;padding:5px 10px;
+      border-radius:20px;font-size:12px;margin-bottom:10px;
+    }
   </style>
 </head>
-<body>
 
+<body>
 <header class="topbar">
   <a href="./" class="brand">
     <img src="icon-512.png.png" alt="شعار مُتفَوّق">
@@ -58,7 +70,10 @@
       <h2 id="sectionTitle">المحتوى المتاح</h2>
       <span class="pill" id="resourceCount">0 مصادر</span>
     </div>
-    <div class="resource-list" id="resourceList"></div>
+
+    <div class="resource-list" id="resourceList">
+      <div class="empty-state">جارٍ تحميل المصادر...</div>
+    </div>
   </section>
 </main>
 
@@ -67,81 +82,270 @@
   <p>© <span id="year"></span> جميع الحقوق محفوظة</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
 <script>
-const params = new URLSearchParams(location.search);
-const grade = Number(params.get("grade"));
-const slug = params.get("subject");
-const semester = Number(params.get("semester"));
-const type = params.get("type");
+(() => {
+  const params = new URLSearchParams(location.search);
 
-const gradeNames = [
-  "الأول","الثاني","الثالث","الرابع","الخامس","السادس",
-  "السابع","الثامن","التاسع","العاشر","الحادي عشر"
-];
+  const grade = Number(params.get("grade"));
+  const slug = params.get("subject");
+  const semester = Number(params.get("semester"));
+  const type = params.get("type");
 
-const subjects = {
-  arabic:"اللغة العربية",
-  english:"اللغة الإنجليزية",
-  math:"الرياضيات",
-  science:"العلوم",
-  islamic:"التربية الإسلامية",
-  social:"الدراسات الاجتماعية",
-  technology:"التكنولوجيا",
-  art:"التربية الفنية",
-  sports:"التربية الرياضية"
-};
+  const gradeNames = [
+    "الأول","الثاني","الثالث","الرابع","الخامس","السادس",
+    "السابع","الثامن","التاسع","العاشر","الحادي عشر"
+  ];
 
-const types = {
-  summaries:{name:"الملخصات",icon:"📚"},
-  worksheets:{name:"أوراق العمل",icon:"📝"},
-  videos:{name:"الفيديوهات التعليمية",icon:"🎬"},
-  quizzes:{name:"الاختبارات الإلكترونية",icon:"🏆"}
-};
+  const subjects = {
+    arabic:"اللغة العربية",
+    english:"اللغة الإنجليزية",
+    math:"الرياضيات",
+    science:"العلوم",
+    islamic:"التربية الإسلامية",
+    social:"الدراسات الاجتماعية",
+    technology:"التكنولوجيا",
+    art:"التربية الفنية",
+    sports:"التربية الرياضية"
+  };
 
-const valid = Number.isInteger(grade) && grade >= 1 && grade <= 11 &&
-  subjects[slug] && (semester === 1 || semester === 2) && types[type];
+  const types = {
+    summaries:{name:"الملخصات",icon:"📚"},
+    worksheets:{name:"أوراق العمل",icon:"📝"},
+    videos:{name:"الفيديوهات التعليمية",icon:"🎬"},
+    quizzes:{name:"الاختبارات الإلكترونية",icon:"🏆"}
+  };
 
-const list = document.getElementById("resourceList");
+  const list = document.getElementById("resourceList");
+  const valid =
+    Number.isInteger(grade) &&
+    grade >= 1 &&
+    grade <= 11 &&
+    subjects[slug] &&
+    (semester === 1 || semester === 2) &&
+    types[type];
 
-if (!valid) {
-  document.getElementById("pageTitle").textContent = "بيانات غير صحيحة";
-  document.getElementById("pageDescription").textContent = "ارجع إلى صفحة الصفوف واختر المحتوى من جديد.";
-  list.innerHTML = '<div class="empty-state"><strong>لم يتم العثور على القسم</strong><a href="grades.html">العودة إلى الصفوف الدراسية</a></div>';
-} else {
-  const semesterName = semester === 1 ? "الفصل الأول" : "الفصل الثاني";
-  const currentType = types[type];
+  document.getElementById("year").textContent =
+    new Date().getFullYear();
 
-  document.title = currentType.name + " | مُتفَوّق";
-  document.getElementById("pageTitle").textContent = currentType.name;
-  document.getElementById("sectionTitle").textContent = currentType.name;
+  function showEmpty(title, description) {
+    list.replaceChildren();
 
-  document.getElementById("pageDescription").textContent =
-    "الصف " + gradeNames[grade - 1] + " - " +
-    subjects[slug] + " - " + semesterName;
+    const box = document.createElement("div");
+    box.className = "empty-state";
 
-  document.getElementById("backLink").href =
-    "semester.html?grade=" + grade +
-    "&subject=" + encodeURIComponent(slug) +
-    "&semester=" + semester;
+    const heading = document.createElement("strong");
+    heading.textContent = title;
 
-  document.getElementById("resourceCount").textContent = "0 مصادر";
+    const paragraph = document.createElement("p");
+    paragraph.textContent = description;
 
-  const empty = document.createElement("div");
-  empty.className = "empty-state";
+    box.append(heading, paragraph);
+    list.appendChild(box);
+  }
 
-  const heading = document.createElement("strong");
-  heading.textContent = "لا توجد مصادر مضافة حتى الآن";
+  function getYouTubeEmbed(url) {
+    if (!url) return null;
 
-  const message = document.createElement("p");
-  message.textContent =
-    "سيتم عرض " + currentType.name +
-    " هنا عند إضافتها من لوحة إدارة المنصة.";
+    try {
+      const parsed = new URL(url);
+      const host = parsed.hostname.replace(/^www\./, "");
 
-  empty.append(heading,message);
-  list.appendChild(empty);
-}
+      if (
+        host !== "youtube.com" &&
+        host !== "m.youtube.com" &&
+        host !== "youtu.be"
+      ) return null;
 
-document.getElementById("year").textContent = new Date().getFullYear();
+      const playlist = parsed.searchParams.get("list");
+
+      if (playlist) {
+        return {
+          url: "https://www.youtube.com/embed/videoseries?list=" +
+            encodeURIComponent(playlist),
+          kind: "playlist"
+        };
+      }
+
+      let videoId = parsed.searchParams.get("v");
+
+      if (host === "youtu.be") {
+        videoId = parsed.pathname.split("/").filter(Boolean)[0];
+      }
+
+      if (videoId) {
+        return {
+          url: "https://www.youtube.com/embed/" +
+            encodeURIComponent(videoId),
+          kind: "video"
+        };
+      }
+
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
+  function addResource(item) {
+    const card = document.createElement("article");
+    card.className = "resource-item";
+
+    const label = document.createElement("span");
+    label.className = "resource-label";
+    label.textContent =
+      item.video_url && getYouTubeEmbed(item.video_url)?.kind === "playlist"
+        ? "قائمة تشغيل كاملة"
+        : types[type].name;
+
+    const title = document.createElement("h3");
+    title.textContent = item.title || "محتوى تعليمي";
+
+    card.append(label, title);
+
+    if (item.description) {
+      const description = document.createElement("p");
+      description.textContent = item.description;
+      card.appendChild(description);
+    }
+
+    if (item.content_text) {
+      const content = document.createElement("p");
+      content.textContent = item.content_text;
+      card.appendChild(content);
+    }
+
+    if (type === "videos" && item.video_url) {
+      const video = getYouTubeEmbed(item.video_url);
+
+      if (video) {
+        const frame = document.createElement("iframe");
+        frame.className = "resource-video";
+        frame.src = video.url;
+        frame.title = item.title || "فيديو تعليمي";
+        frame.allow =
+          "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+        frame.allowFullscreen = true;
+        frame.loading = "lazy";
+        card.appendChild(frame);
+
+        const link = document.createElement("a");
+        link.className = "resource-action";
+        link.href = item.video_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "فتح على يوتيوب";
+        card.appendChild(link);
+      } else {
+        const link = document.createElement("a");
+        link.className = "resource-action";
+        link.href = item.video_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "مشاهدة المحتوى";
+        card.appendChild(link);
+      }
+    }
+
+    if (item.file_url) {
+      const fileLink = document.createElement("a");
+      fileLink.className = "resource-action";
+      fileLink.href = item.file_url;
+      fileLink.target = "_blank";
+      fileLink.rel = "noopener noreferrer";
+      fileLink.textContent = "فتح الملف أو تحميله";
+      card.appendChild(fileLink);
+    }
+
+    list.appendChild(card);
+  }
+
+  async function loadResources() {
+    if (!valid) {
+      document.getElementById("pageTitle").textContent =
+        "بيانات غير صحيحة";
+      showEmpty(
+        "لم يتم العثور على القسم",
+        "ارجع إلى صفحة الصفوف واختر المحتوى من جديد."
+      );
+      return;
+    }
+
+    const semesterName =
+      semester === 1 ? "الفصل الأول" : "الفصل الثاني";
+
+    document.title = types[type].name + " | مُتفَوّق";
+
+    document.getElementById("pageTitle").textContent =
+      types[type].name;
+
+    document.getElementById("sectionTitle").textContent =
+      types[type].name;
+
+    document.getElementById("pageDescription").textContent =
+      "الصف " + gradeNames[grade - 1] + " - " +
+      subjects[slug] + " - " + semesterName;
+
+    document.getElementById("backLink").href =
+      "semester.html?grade=" + grade +
+      "&subject=" + encodeURIComponent(slug) +
+      "&semester=" + semester;
+
+    if (
+      !window.supabase ||
+      !window.MUTAFAWIQ_SUPABASE_URL ||
+      !window.MUTAFAWIQ_SUPABASE_KEY
+    ) {
+      showEmpty(
+        "تعذر الاتصال",
+        "تأكد من إعداد ملف Supabase."
+      );
+      return;
+    }
+
+    const client = window.supabase.createClient(
+      window.MUTAFAWIQ_SUPABASE_URL,
+      window.MUTAFAWIQ_SUPABASE_KEY
+    );
+
+    const {data, error} = await client
+      .from("resources")
+      .select("*")
+      .eq("grade", grade)
+      .eq("subject", slug)
+      .eq("semester", semester)
+      .eq("resource_type", type)
+      .eq("is_published", true)
+      .order("created_at", {ascending:true});
+
+    if (error) {
+      console.error(error);
+      showEmpty(
+        "تعذر تحميل المصادر",
+        "قد تحتاج صلاحية قراءة المحتوى المنشور في إعدادات قاعدة البيانات."
+      );
+      return;
+    }
+
+    document.getElementById("resourceCount").textContent =
+      data.length + " مصادر";
+
+    if (!data.length) {
+      showEmpty(
+        "لا توجد مصادر مضافة حتى الآن",
+        "سيتم عرض المحتوى هنا عند إضافته من لوحة إدارة المنصة."
+      );
+      return;
+    }
+
+    list.replaceChildren();
+    data.forEach(addResource);
+  }
+
+  loadResources();
+})();
 </script>
 </body>
 </html>
