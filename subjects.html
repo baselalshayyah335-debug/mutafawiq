@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4338ca">
+  <title>المواد الدراسية | مُتفَوّق</title>
+  <link rel="icon" href="icon-512.png.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .page-hero{background:linear-gradient(120deg,#28216f,#5146d2,#766ef0);color:white;padding:32px 24px;border-radius:22px;margin-bottom:28px}
+    .page-hero h1{margin:8px 0;font-size:30px}
+    .page-hero p{color:#e4e2ff;line-height:1.8}
+    .subject-list{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .subject-item{display:flex;align-items:center;gap:14px;text-decoration:none;background:white;border:1px solid var(--line);border-radius:17px;padding:19px;color:var(--ink);transition:.2s}
+    .subject-item:hover{transform:translateY(-3px);border-color:var(--purple2)}
+    .subject-icon{width:48px;height:48px;display:grid;place-items:center;background:var(--pale);border-radius:14px;font-size:25px}
+    .subject-item strong{display:block}
+    .subject-item small{display:block;color:var(--muted);margin-top:5px}
+    .notice{margin-top:22px;padding:15px;background:white;border:1px solid var(--line);border-radius:14px;color:var(--muted);line-height:1.9;font-size:13px}
+    @media(max-width:700px){.subject-list{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:420px){.subject-list{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <a href="./" class="brand"><img src="icon-512.png.png" alt="شعار مُتفَوّق"><span>مُتفَوّق</span></a>
+  <a href="grades.html" class="home-link">الصفوف ←</a>
+</header>
+
+<main class="container">
+  <section class="page-hero">
+    <p class="eyebrow">المنهاج الفلسطيني</p>
+    <h1 id="gradeTitle">المواد الدراسية</h1>
+    <p>اختر المادة التي تريد دراستها وابدأ رحلتك نحو التفوق.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <h2>مواد الصف</h2>
+      <span class="pill" id="subjectCount"></span>
+    </div>
+    <div class="subject-list" id="subjectList"></div>
+    <div class="notice">
+      ملاحظة: هذه قائمة أولية لتنظيم المنصة، وسنراجع أسماء المواد ونحدّثها حسب الكتب الرسمية لكل صف.
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>مُتفَوّق | معًا نحو التميز</p>
+  <p>© <span id="year"></span> جميع الحقوق محفوظة</p>
+</footer>
+
+<script>
+const params = new URLSearchParams(location.search);
+const grade = Number(params.get("grade"));
+
+const gradeNames = [
+  "الأول","الثاني","الثالث","الرابع","الخامس","السادس",
+  "السابع","الثامن","التاسع","العاشر","الحادي عشر"
+];
+
+const subjects = [
+  {name:"اللغة العربية",icon:"📖",slug:"arabic"},
+  {name:"اللغة الإنجليزية",icon:"🔤",slug:"english"},
+  {name:"الرياضيات",icon:"📐",slug:"math"},
+  {name:"العلوم",icon:"🔬",slug:"science"},
+  {name:"التربية الإسلامية",icon:"📿",slug:"islamic"},
+  {name:"الدراسات الاجتماعية",icon:"🌍",slug:"social"},
+  {name:"التكنولوجيا",icon:"💻",slug:"technology"},
+  {name:"التربية الفنية",icon:"🎨",slug:"art"},
+  {name:"التربية الرياضية",icon:"⚽",slug:"sports"}
+];
+
+const title = document.getElementById("gradeTitle");
+const list = document.getElementById("subjectList");
+
+if (!Number.isInteger(grade) || grade < 1 || grade > 11) {
+  title.textContent = "الصف غير صحيح";
+  list.innerHTML = '<p>يرجى اختيار الصف من <a href="grades.html">صفحة الصفوف</a>.</p>';
+} else {
+  title.textContent = "مواد الصف " + gradeNames[grade - 1];
+
+  subjects.forEach(subject => {
+    const link = document.createElement("a");
+    link.className = "subject-item";
+    link.href = "subject.html?grade=" + grade + "&subject=" + subject.slug;
+
+    const icon = document.createElement("span");
+    icon.className = "subject-icon";
+    icon.textContent = subject.icon;
+
+    const info = document.createElement("span");
+    const name = document.createElement("strong");
+    name.textContent = subject.name;
+
+    const description = document.createElement("small");
+    description.textContent = "الفصل الأول والثاني";
+
+    info.append(name, description);
+    link.append(icon, info);
+    list.appendChild(link);
+  });
+
+  document.getElementById("subjectCount").textContent =
+    subjects.length + " مواد";
+}
+
+document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
