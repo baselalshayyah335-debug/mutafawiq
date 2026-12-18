@@ -1,183 +1,192 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#4338ca">
-<meta name="description" content="منصة متفوق التعليمية الفلسطينية، اختر صفك الدراسي للوصول إلى المواد والملخصات وأوراق العمل والفيديوهات والاختبارات.">
-<title>اختيار الصف | مُتفَوّق</title>
-<link rel="icon" href="icon-512.png.png">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#f7f8fc;color:#18213b;font-family:Cairo,Tahoma,sans-serif}
-header{height:75px;background:white;border-bottom:1px solid #e9eaf2;display:flex;align-items:center;justify-content:space-between;padding:0 6%}
-.brand{font-size:23px;font-weight:800;color:#4338ca;text-decoration:none}
-.home{color:#4338ca;text-decoration:none;font-weight:700;font-size:13px}
-.container{max-width:1100px;margin:auto;padding:35px 20px}
-.hero{background:linear-gradient(120deg,#28216f,#5146d2,#766ef0);border-radius:25px;padding:45px 35px;color:white;text-align:center}
-.hero h1{font-size:clamp(27px,5vw,42px);margin:0 0 10px}
-.hero p{color:#e5e3ff;margin:0}
-.section-title{display:flex;align-items:center;justify-content:space-between;margin:35px 0 17px}
-.section-title h2{font-size:21px;margin:0}
-.count{background:#efeeff;color:#4338ca;padding:7px 13px;border-radius:30px;font-size:12px}
-.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
-.grade{background:white;border:1px solid #e9eaf2;border-radius:18px;padding:22px 12px;text-align:center;cursor:pointer;font-family:inherit;color:#18213b;transition:.2s}
-.grade:hover,.grade.active{border-color:#756be8;transform:translateY(-3px);box-shadow:0 10px 25px #4338ca12}
-.grade .number{width:48px;height:48px;border-radius:15px;background:#efeeff;color:#4338ca;display:grid;place-items:center;margin:0 auto 10px;font-size:21px;font-weight:800}
-.grade strong{display:block;font-size:15px}
-.grade small{color:#81899c;font-size:11px}
-.details{display:none;margin-top:30px;background:white;border:1px solid #e9eaf2;border-radius:20px;padding:22px}
-.details.show{display:block}
-.details h2{margin:0 0 5px;font-size:21px}
-.details p{color:#758097;font-size:13px}
-.subjects{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px}
-.subject{background:#f8f8ff;border:1px solid #e9eaf2;border-radius:13px;padding:15px;text-align:center;font-family:inherit;color:#18213b}
-.subject span{font-size:25px;display:block;margin-bottom:5px}
-.subject strong{font-size:13px}
-.semesters{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
-.semesters button{border:0;border-radius:10px;padding:11px 18px;background:#4338ca;color:white;font:600 13px Cairo;cursor:pointer}
-.resources{display:none;margin-top:20px;padding:17px;background:#f8f8ff;border-radius:14px}
-.resources.show{display:block}
-.resource-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.resource{background:white;border:1px solid #e9eaf2;border-radius:12px;padding:15px;text-align:center}
-.resource span{font-size:23px}
-.resource strong{display:block;font-size:13px;margin-top:5px}
-.notice{font-size:12px;color:#788198;margin-top:15px;line-height:1.9}
-footer{text-align:center;padding:30px;color:#9299aa;font-size:12px}
-@media(max-width:700px){.grades{grid-template-columns:repeat(2,1fr)}.subjects{grid-template-columns:repeat(2,1fr)}.hero{padding:35px 15px}.container{padding:22px 14px}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4338ca">
+
+  <title>الصفوف الدراسية | مُتفَوّق</title>
+
+  <meta name="description" content="اختر صفك الدراسي من الصف الأول حتى الحادي عشر للوصول إلى المواد التعليمية والملخصات والاختبارات.">
+
+  <link rel="icon" href="icon-512.png.png">
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .grades-hero {
+      background: linear-gradient(120deg,#28216f,#5146d2,#766ef0);
+      color: white;
+      padding: 38px 28px;
+      border-radius: 24px;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .grades-hero h1 {
+      font-size: clamp(25px,5vw,38px);
+      margin: 0 0 10px;
+    }
+
+    .grades-hero p {
+      color: #e4e2ff;
+      margin: 0;
+      line-height: 2;
+    }
+
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(4,1fr);
+      gap: 15px;
+    }
+
+    .grade-card {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px 12px;
+      text-align: center;
+      color: var(--ink);
+      cursor: pointer;
+      font-family: inherit;
+      transition: .2s;
+    }
+
+    .grade-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--purple2);
+      box-shadow: 0 12px 25px #4338ca12;
+    }
+
+    .grade-number {
+      width: 54px;
+      height: 54px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: var(--pale);
+      color: var(--purple);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    .grade-card strong {
+      display: block;
+      font-size: 15px;
+    }
+
+    .grade-card small {
+      display: block;
+      color: var(--muted);
+      margin-top: 5px;
+      font-size: 11px;
+    }
+
+    .grade-note {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 17px;
+      margin-top: 25px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 2;
+    }
+
+    @media(max-width:760px) {
+      .grade-grid {
+        grid-template-columns: repeat(2,1fr);
+      }
+    }
+  </style>
 </head>
+
 <body>
 
-<header>
-<a class="brand" href="./">مُتفَوّق</a>
-<a class="home" href="./">الصفحة الرئيسية ←</a>
+<header class="topbar">
+  <a href="./" class="brand">
+    <img src="icon-512.png.png" alt="شعار مُتفَوّق">
+    <span>مُتفَوّق</span>
+  </a>
+
+  <a href="./" class="home-link">الرئيسية ←</a>
 </header>
 
 <main class="container">
-<section class="hero">
-<h1>رحلتك نحو التفوق تبدأ هنا</h1>
-<p>اختر صفك الدراسي للوصول إلى موادك ومواردك التعليمية</p>
-</section>
 
-<div class="section-title">
-<h2>اختر الصف الدراسي</h2>
-<span class="count">11 صفًا دراسيًا</span>
-</div>
+  <section class="grades-hero">
+    <p class="eyebrow">رحلتك التعليمية</p>
+    <h1>اختر صفك الدراسي</h1>
+    <p>ابدأ رحلتك نحو التفوق مع مُتفَوّق</p>
+  </section>
 
-<div class="grades" id="grades"></div>
+  <section class="section">
+    <div class="section-heading">
+      <h2>الصفوف الدراسية</h2>
+      <span class="pill">11 صفًا</span>
+    </div>
 
-<section class="details" id="details">
-<h2 id="gradeTitle">المواد الدراسية</h2>
-<p>اختر المادة التي تريد دراستها</p>
-<div class="subjects" id="subjects"></div>
+    <div class="grade-grid" id="gradeGrid"></div>
+  </section>
 
-<div class="semesters">
-<button onclick="showSemester(1)">الفصل الدراسي الأول</button>
-<button onclick="showSemester(2)">الفصل الدراسي الثاني</button>
-</div>
+  <div class="grade-note">
+    📚 اختر صفك للوصول إلى مواده الدراسية، ثم اختر الفصل الدراسي الأول أو الثاني.
+    يتم تنظيم المحتوى وفق المنهاج الفلسطيني.
+  </div>
 
-<div class="resources" id="resources">
-<h3 id="semesterTitle"></h3>
-<div class="resource-grid">
-<div class="resource"><span>📚</span><strong>الملخصات</strong></div>
-<div class="resource"><span>📝</span><strong>أوراق العمل</strong></div>
-<div class="resource"><span>🎬</span><strong>فيديوهات الدروس</strong></div>
-<div class="resource"><span>🏆</span><strong>الاختبارات</strong></div>
-</div>
-<p class="notice">سيتم ربط هذه الأقسام بالمحتوى التعليمي الخاص بالمادة والفصل الدراسي.</p>
-</div>
-</section>
 </main>
 
-<footer>© <span id="year"></span> مُتفَوّق - معًا نحو التميز</footer>
+<footer>
+  <p>مُتفَوّق - معًا نحو التميز</p>
+  <p>© <span id="year"></span> جميع الحقوق محفوظة</p>
+</footer>
 
 <script>
-const gradeData={
-1:["اللغة العربية","اللغة الإنجليزية","الرياضيات","التربية الإسلامية","التربية الفنية","العلوم"],
-2:["اللغة العربية","اللغة الإنجليزية","الرياضيات","التربية الإسلامية","التربية الفنية","العلوم"],
-3:["اللغة العربية","اللغة الإنجليزية","الرياضيات","العلوم","التربية الإسلامية","التربية الاجتماعية"],
-4:["اللغة العربية","اللغة الإنجليزية","الرياضيات","العلوم","التربية الإسلامية","التربية الاجتماعية","التكنولوجيا"],
-5:["اللغة العربية","اللغة الإنجليزية","الرياضيات","العلوم","التربية الإسلامية","التربية الاجتماعية","التكنولوجيا"],
-6:["اللغة العربية","اللغة الإنجليزية","الرياضيات","العلوم","التربية الإسلامية","التربية الاجتماعية","التكنولوجيا"],
-7:["اللغة العربية","اللغة الإنجليزية","الرياضيات","العلوم","التربية الإسلامية","الدراسات الاجتماعية","التكنولوجيا"],
-8:["اللغة العربية","اللغة الإنجليزية","الرياضيات","العلوم","التربية الإسلامية","الدراسات الاجتماعية","التكنولوجيا"],
-9:["اللغة العربية","اللغة الإنجليزية","الرياضيات","الفيزياء","الكيمياء","الأحياء","التربية الإسلامية","التكنولوجيا"],
-10:["اللغة العربية","اللغة الإنجليزية","الرياضيات","الفيزياء","الكيمياء","الأحياء","التربية الإسلامية","التكنولوجيا"],
-11:["اللغة العربية","اللغة الإنجليزية","الرياضيات","الفيزياء","الكيمياء","الأحياء","التربية الإسلامية","التكنولوجيا"]
-};
+const gradeNames = [
+  "الأول",
+  "الثاني",
+  "الثالث",
+  "الرابع",
+  "الخامس",
+  "السادس",
+  "السابع",
+  "الثامن",
+  "التاسع",
+  "العاشر",
+  "الحادي عشر"
+];
 
-const icons={
-"اللغة العربية":"✍️","اللغة الإنجليزية":"🔤",
-"الرياضيات":"📐","الفيزياء":"⚛️",
-"الكيمياء":"🧪","الأحياء":"🧬",
-"التربية الإسلامية":"📖","التكنولوجيا":"💻",
-"العلوم":"🔬","التربية الاجتماعية":"🌍",
-"الدراسات الاجتماعية":"🌍","التربية الفنية":"🎨"
-};
+const gradeGrid = document.getElementById("gradeGrid");
 
-let selectedGrade=1;
-let selectedSubject="";
+gradeNames.forEach((name,index) => {
+  const number = index + 1;
 
-const grades=document.getElementById("grades");
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "grade-card";
 
-for(let i=1;i<=11;i++){
- const button=document.createElement("button");
- button.className="grade";
- button.innerHTML=`
- <div class="number">${i}</div>
- <strong>الصف ${["الأول","الثاني","الثالث","الرابع","الخامس","السادس","السابع","الثامن","التاسع","العاشر","الحادي عشر"][i-1]}</strong>
- <small>عرض المواد الدراسية</small>`;
- button.onclick=()=>selectGrade(i,button);
- grades.appendChild(button);
-}
+  const numberBox = document.createElement("span");
+  numberBox.className = "grade-number";
+  numberBox.textContent = number;
 
-function selectGrade(number,button){
- selectedGrade=number;
- selectedSubject="";
- document.querySelectorAll(".grade").forEach(x=>x.classList.remove("active"));
- button.classList.add("active");
+  const title = document.createElement("strong");
+  title.textContent = "الصف " + name;
 
- document.getElementById("gradeTitle").textContent=
- "المواد الدراسية - الصف "+number;
+  const description = document.createElement("small");
+  description.textContent = "عرض المواد الدراسية";
 
- const box=document.getElementById("subjects");
- box.innerHTML="";
+  card.append(numberBox,title,description);
 
- gradeData[number].forEach(name=>{
-  const item=document.createElement("button");
-  item.className="subject";
-  item.innerHTML=`<span>${icons[name]||"📘"}</span><strong>${name}</strong>`;
-  item.onclick=()=>selectSubject(name,item);
-  box.appendChild(item);
- });
+  card.addEventListener("click",() => {
+    window.location.href = "subjects.html?grade=" + number;
+  });
 
- document.getElementById("resources").classList.remove("show");
- document.getElementById("details").classList.add("show");
- document.getElementById("details").scrollIntoView({behavior:"smooth"});
-}
+  gradeGrid.appendChild(card);
+});
 
-function selectSubject(name,button){
- selectedSubject=name;
- document.querySelectorAll(".subject").forEach(x=>{
-  x.style.borderColor="#e9eaf2";
- });
- button.style.borderColor="#4338ca";
- document.getElementById("resources").classList.remove("show");
-}
-
-function showSemester(number){
- if(!selectedSubject){
-  alert("اختر المادة أولاً");
-  return;
- }
- document.getElementById("semesterTitle").textContent=
- selectedSubject+" - الفصل الدراسي "+(number===1?"الأول":"الثاني");
- document.getElementById("resources").classList.add("show");
-}
-
-document.getElementById("year").textContent=new Date().getFullYear();
+document.getElementById("year").textContent =
+  new Date().getFullYear();
 </script>
+
 </body>
 </html>
