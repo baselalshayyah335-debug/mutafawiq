@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#4338ca">
+  <title>المصادر التعليمية | مُتفَوّق</title>
+  <link rel="icon" href="icon-512.png.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .resource-hero {
+      background:linear-gradient(120deg,#28216f,#5146d2,#766ef0);
+      color:white;padding:30px 24px;border-radius:22px;margin-bottom:25px;
+    }
+    .resource-hero h1 {font-size:27px;margin:10px 0}
+    .resource-hero p {color:#e4e2ff;line-height:1.8}
+    .resource-list {display:grid;gap:14px}
+    .resource-item {
+      background:white;border:1px solid var(--line);border-radius:17px;
+      padding:19px;display:flex;align-items:center;gap:15px;
+    }
+    .resource-item-icon {
+      width:50px;height:50px;flex-shrink:0;border-radius:14px;
+      background:var(--pale);display:grid;place-items:center;font-size:23px;
+    }
+    .resource-item h3 {margin:0 0 7px;font-size:16px}
+    .resource-item p {margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+    .resource-action {
+      display:inline-block;margin-top:10px;color:var(--purple);
+      font-size:13px;font-weight:700;text-decoration:none;
+    }
+    .empty-state {
+      background:white;border:1px dashed #c9c7e8;border-radius:17px;
+      padding:35px 20px;text-align:center;color:var(--muted);line-height:2;
+    }
+    .empty-state strong {display:block;color:var(--ink);font-size:17px;margin-bottom:8px}
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <a href="./" class="brand">
+    <img src="icon-512.png.png" alt="شعار مُتفَوّق">
+    <span>مُتفَوّق</span>
+  </a>
+  <a id="backLink" href="grades.html" class="home-link">رجوع ←</a>
+</header>
+
+<main class="container">
+  <section class="resource-hero">
+    <p class="eyebrow">مكتبة مُتفَوّق التعليمية</p>
+    <h1 id="pageTitle">المصادر التعليمية</h1>
+    <p id="pageDescription">كل ما تحتاجه لتتعلم وتراجع دروسك.</p>
+  </section>
+
+  <section class="section">
+    <div class="section-heading">
+      <h2 id="sectionTitle">المحتوى المتاح</h2>
+      <span class="pill" id="resourceCount">0 مصادر</span>
+    </div>
+    <div class="resource-list" id="resourceList"></div>
+  </section>
+</main>
+
+<footer>
+  <p>مُتفَوّق | معًا نحو التميز</p>
+  <p>© <span id="year"></span> جميع الحقوق محفوظة</p>
+</footer>
+
+<script>
+const params = new URLSearchParams(location.search);
+const grade = Number(params.get("grade"));
+const slug = params.get("subject");
+const semester = Number(params.get("semester"));
+const type = params.get("type");
+
+const gradeNames = [
+  "الأول","الثاني","الثالث","الرابع","الخامس","السادس",
+  "السابع","الثامن","التاسع","العاشر","الحادي عشر"
+];
+
+const subjects = {
+  arabic:"اللغة العربية",
+  english:"اللغة الإنجليزية",
+  math:"الرياضيات",
+  science:"العلوم",
+  islamic:"التربية الإسلامية",
+  social:"الدراسات الاجتماعية",
+  technology:"التكنولوجيا",
+  art:"التربية الفنية",
+  sports:"التربية الرياضية"
+};
+
+const types = {
+  summaries:{name:"الملخصات",icon:"📚"},
+  worksheets:{name:"أوراق العمل",icon:"📝"},
+  videos:{name:"الفيديوهات التعليمية",icon:"🎬"},
+  quizzes:{name:"الاختبارات الإلكترونية",icon:"🏆"}
+};
+
+const valid = Number.isInteger(grade) && grade >= 1 && grade <= 11 &&
+  subjects[slug] && (semester === 1 || semester === 2) && types[type];
+
+const list = document.getElementById("resourceList");
+
+if (!valid) {
+  document.getElementById("pageTitle").textContent = "بيانات غير صحيحة";
+  document.getElementById("pageDescription").textContent = "ارجع إلى صفحة الصفوف واختر المحتوى من جديد.";
+  list.innerHTML = '<div class="empty-state"><strong>لم يتم العثور على القسم</strong><a href="grades.html">العودة إلى الصفوف الدراسية</a></div>';
+} else {
+  const semesterName = semester === 1 ? "الفصل الأول" : "الفصل الثاني";
+  const currentType = types[type];
+
+  document.title = currentType.name + " | مُتفَوّق";
+  document.getElementById("pageTitle").textContent = currentType.name;
+  document.getElementById("sectionTitle").textContent = currentType.name;
+
+  document.getElementById("pageDescription").textContent =
+    "الصف " + gradeNames[grade - 1] + " - " +
+    subjects[slug] + " - " + semesterName;
+
+  document.getElementById("backLink").href =
+    "semester.html?grade=" + grade +
+    "&subject=" + encodeURIComponent(slug) +
+    "&semester=" + semester;
+
+  document.getElementById("resourceCount").textContent = "0 مصادر";
+
+  const empty = document.createElement("div");
+  empty.className = "empty-state";
+
+  const heading = document.createElement("strong");
+  heading.textContent = "لا توجد مصادر مضافة حتى الآن";
+
+  const message = document.createElement("p");
+  message.textContent =
+    "سيتم عرض " + currentType.name +
+    " هنا عند إضافتها من لوحة إدارة المنصة.";
+
+  empty.append(heading,message);
+  list.appendChild(empty);
+}
+
+document.getElementById("year").textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
