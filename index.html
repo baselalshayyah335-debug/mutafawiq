@@ -3,18 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+
   <meta name="theme-color" content="#4338ca">
-  <meta name="description" content="متفوق - منصتك الذكية للتعلم والاختبارات">
+  <meta name="description" content="مُتفَوّق منصة تعليمية لطلاب المنهاج الفلسطيني، اختبارات ومتابعة دراسية للصف الحادي عشر.">
+
+  <meta name="google-site-verification" content="ttpCfkYAgOvWrluFvSEqGqziDU3L7Kz4ISGg6bWoCEY" />
+
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-512.png.png" type="image/png">
-<link rel="apple-touch-icon" href="icon-512.png.png">
+  <link rel="apple-touch-icon" href="icon-512.png.png">
   <link rel="stylesheet" href="styles.css">
-  <title>مُتفَوّق | منصتك الدراسية</title>
+
+  <title>مُتفَوّق | المنصة الدراسية الفلسطينية</title>
 </head>
+
 <body>
   <header class="topbar">
-    <a class="brand" href="#" aria-label="متفوق"><span class="brand-mark">م</span><span>مُتفَوّق</span></a>
-    <div class="top-actions"><span id="authUser" class="auth-user" hidden></span><button id="authOpenBtn" class="install-btn">دخول الطلاب</button><button id="authLogoutBtn" class="install-btn secondary" hidden>تسجيل الخروج</button><button id="installBtn" class="install-btn" hidden>تثبيت التطبيق</button></div>
+    <a class="brand" href="#" aria-label="متفوق">
+      <span class="brand-mark">م</span>
+      <span>مُتفَوّق</span>
+    </a>
+
+    <div class="top-actions">
+      <span id="authUser" class="auth-user" hidden></span>
+      <button id="authOpenBtn" class="install-btn">دخول الطلاب</button>
+      <button id="authLogoutBtn" class="install-btn secondary" hidden>تسجيل الخروج</button>
+      <button id="installBtn" class="install-btn" hidden>تثبيت التطبيق</button>
+    </div>
   </header>
 
   <main class="container">
@@ -25,57 +40,116 @@
         <p class="hero-copy">اختبر فهمك، تابع تقدمك، ونظّم دراستك في مكان واحد.</p>
         <a class="primary-btn" href="#subjects">ابدأ التعلّم <span>←</span></a>
       </div>
+
       <div class="hero-art" aria-hidden="true">
-        <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
-        <div class="book">مُ</div><div class="spark spark-one">✦</div><div class="spark spark-two">✧</div>
+        <div class="orbit orbit-one"></div>
+        <div class="orbit orbit-two"></div>
+        <div class="book">مُ</div>
+        <div class="spark spark-one">✦</div>
+        <div class="spark spark-two">✧</div>
       </div>
     </section>
 
     <section id="authPanel" class="auth-panel" aria-labelledby="authTitle" hidden>
-      <div class="auth-panel-head"><div><p class="eyebrow">حساب الطالب</p><h2 id="authTitle">مرحباً بك في مُتفَوّق</h2><p id="authHint" class="muted">أنشئ حساباً أو سجّل الدخول بالبريد الإلكتروني.</p></div><button id="authCloseBtn" class="auth-close" type="button" aria-label="إغلاق">×</button></div>
+      <div class="auth-panel-head">
+        <div>
+          <p class="eyebrow">حساب الطالب</p>
+          <h2 id="authTitle">مرحباً بك في مُتفَوّق</h2>
+          <p id="authHint" class="muted">أنشئ حساباً أو سجّل الدخول بالبريد الإلكتروني.</p>
+        </div>
+        <button id="authCloseBtn" class="auth-close" type="button" aria-label="إغلاق">×</button>
+      </div>
+
       <form id="authForm" class="auth-form">
-        <label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
-        <label for="authPassword">كلمة المرور</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل" required>
+        <label for="authEmail">البريد الإلكتروني</label>
+        <input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+
+        <label for="authPassword">كلمة المرور</label>
+        <input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل" required>
+
         <button id="authSubmitBtn" class="primary-btn compact" type="submit">تسجيل الدخول</button>
       </form>
+
       <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
       <button id="authModeBtn" class="auth-mode-btn" type="button">ليس لديك حساب؟ أنشئ حساباً جديداً</button>
     </section>
 
     <section class="stats" aria-label="ملخص التقدم">
-      <article class="stat-card"><span class="stat-icon">📚</span><div><strong id="quizCount">0</strong><small>اختبارات مكتملة</small></div></article>
-      <article class="stat-card"><span class="stat-icon">⭐</span><div><strong id="bestScore">—</strong><small>أفضل نتيجة</small></div></article>
-      <article class="stat-card"><span class="stat-icon">🎯</span><div><strong>11</strong><small>الصف الحالي</small></div></article>
+      <article class="stat-card">
+        <span class="stat-icon">📚</span>
+        <div>
+          <strong id="quizCount">0</strong>
+          <small>اختبارات مكتملة</small>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">⭐</span>
+        <div>
+          <strong id="bestScore">—</strong>
+          <small>أفضل نتيجة</small>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <span class="stat-icon">🎯</span>
+        <div>
+          <strong>11</strong>
+          <small>الصف الحالي</small>
+        </div>
+      </article>
     </section>
 
     <section id="subjects" class="section">
-      <div class="section-heading"><div><p class="eyebrow">ابدأ من هنا</p><h2>مواد الصف الحادي عشر</h2></div><span class="pill">المنهاج الفلسطيني</span></div>
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">ابدأ من هنا</p>
+          <h2>مواد الصف الحادي عشر</h2>
+        </div>
+        <span class="pill">المنهاج الفلسطيني</span>
+      </div>
       <div class="subject-grid" id="subjectGrid"></div>
     </section>
 
     <section class="section lower-grid">
       <article class="panel">
-        <div class="section-heading"><div><p class="eyebrow">تعلّم باستمرار</p><h2>خطتك الدراسية</h2></div></div>
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">تعلّم باستمرار</p>
+            <h2>خطتك الدراسية</h2>
+          </div>
+        </div>
+
         <p class="muted">اكتب أهم مهمة تريد إنجازها اليوم، وضع علامة عند إتمامها.</p>
+
         <form id="taskForm" class="task-form">
           <input id="taskInput" maxlength="90" placeholder="مثلاً: مراجعة قوانين الحركة" required>
           <button class="primary-btn compact" type="submit">إضافة</button>
         </form>
+
         <ul id="taskList" class="task-list"></ul>
       </article>
+
       <article class="panel tip-panel">
-        <span class="tip-icon">💡</span><p class="eyebrow">نصيحة اليوم</p>
+        <span class="tip-icon">💡</span>
+        <p class="eyebrow">نصيحة اليوم</p>
         <h2>اختبر نفسك بعد كل درس</h2>
         <p class="muted">حل الأسئلة دون النظر إلى الكتاب، ثم راجع أخطاءك لتعرف ما يحتاج إلى مزيد من التدريب.</p>
       </article>
     </section>
-    <footer>© <span id="year"></span> مُتفَوّق — تعلّم اليوم لتتفوق غداً</footer>
+
+    <footer>
+      © <span id="year"></span> مُتفَوّق — تعلّم اليوم لتتفوق غداً
+    </footer>
   </main>
 
   <dialog id="quizDialog" class="quiz-dialog">
-    <form method="dialog"><button class="close-btn" aria-label="إغلاق">×</button></form>
+    <form method="dialog">
+      <button class="close-btn" aria-label="إغلاق">×</button>
+    </form>
     <div id="quizContent"></div>
   </dialog>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js"></script>
   <script src="app.js"></script>
