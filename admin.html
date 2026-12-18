@@ -1,514 +1,526 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#4338ca">
-  <title>لوحة الإدارة | مُتفَوّق</title>
-  <link rel="icon" href="icon-512.png.png">
-  <link rel="stylesheet" href="styles.css">
-  <style>
-    .admin-hero{background:linear-gradient(120deg,#28216f,#5146d2,#766ef0);color:white;padding:28px;border-radius:20px;margin-bottom:22px}
-    .admin-hero h1{margin:8px 0}
-    .admin-hero p{color:#e4e2ff}
-    .admin-panel{background:white;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:20px}
-    .admin-form{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-    .admin-form label{display:block;font-size:13px;font-weight:700;margin-bottom:7px}
-    .admin-form input,.admin-form select,.admin-form textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:white}
-    .admin-form textarea{min-height:100px;resize:vertical}
-    .full{grid-column:1/-1}
-    .admin-button{border:0;border-radius:10px;padding:12px 20px;background:var(--purple);color:white;font:inherit;font-weight:700;cursor:pointer}
-    .admin-button.secondary{background:#eef0ff;color:var(--purple)}
-    .admin-button.danger{background:#fff0f0;color:#c62828}
-    .admin-list{display:grid;gap:12px}
-    .admin-item{border:1px solid var(--line);border-radius:13px;padding:15px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-    .admin-item p{color:var(--muted);font-size:12px;margin:6px 0}
-    .admin-actions{display:flex;gap:8px;flex-wrap:wrap}
-    .admin-actions button{padding:8px 12px;border:0;border-radius:8px;cursor:pointer;font:inherit}
-    .status{padding:12px;border-radius:10px;margin:12px 0;font-size:13px;line-height:1.7}
-    .status.error{background:#fff0f0;color:#b42318}
-    .status.success{background:#eaf8ef;color:#18733b}
-    .login-box{max-width:440px;margin:35px auto}
-    .login-box input{width:100%;padding:13px;border:1px solid var(--line);border-radius:10px;margin:8px 0 15px;font:inherit}
-    .muted{color:var(--muted)}
-    .hidden{display:none!important}
-    @media(max-width:650px){.admin-form{grid-template-columns:1fr}.full{grid-column:auto}.admin-item{align-items:flex-start;flex-direction:column}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>إدارة مُتفَوّق</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f4f6fc;
+ color:#18213b;
+}
+header{
+ background:#fff;
+ padding:14px 6%;
+ display:flex;
+ align-items:center;
+ gap:14px;
+ box-shadow:0 2px 12px #18213b10;
+}
+.logo{
+ width:62px;
+ height:62px;
+ object-fit:contain;
+ flex-shrink:0;
+}
+header h2{margin:0;font-size:21px}
+header p{margin:5px 0 0;color:#777;font-size:13px}
+.container{
+ width:min(950px,92%);
+ margin:35px auto;
+}
+.card{
+ background:white;
+ padding:25px;
+ border-radius:18px;
+ box-shadow:0 5px 25px #18213b0d;
+ margin-bottom:22px;
+}
+.login{
+ max-width:440px;
+ margin:55px auto;
+}
+h2{margin-top:0}
+input,select,textarea{
+ width:100%;
+ padding:13px;
+ border:1px solid #ddd;
+ border-radius:10px;
+ margin:8px 0 15px;
+ font-size:15px;
+ background:white;
+}
+textarea{min-height:100px;resize:vertical}
+label{font-weight:bold;font-size:14px}
+button{
+ border:0;
+ border-radius:10px;
+ padding:13px 20px;
+ background:#4338ca;
+ color:white;
+ font-size:15px;
+ cursor:pointer;
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+.secondary{background:#64748b}
+.danger{background:#dc3545}
+.hidden{display:none!important}
+.message{
+ padding:12px;
+ border-radius:10px;
+ margin-top:12px;
+ background:#f1f5f9;
+ line-height:1.7;
+ overflow-wrap:anywhere;
+}
+.resource{
+ border:1px solid #eee;
+ border-radius:12px;
+ padding:15px;
+ margin:12px 0;
+}
+.resource h3{margin:0 0 8px}
+.resource p{color:#64748b;font-size:14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.topline{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:12px;
+ flex-wrap:wrap;
+}
+@media(max-width:600px){
+ .container{margin:20px auto}
+ .card{padding:18px}
+ .login{margin:30px auto}
+ header{padding:12px 4%}
+ .logo{width:50px;height:50px}
+}
+</style>
 </head>
+
 <body>
 
-<header class="topbar">
-  <a href="./" class="brand">
-    <img src="icon-512.png.png" alt="شعار مُتفَوّق">
-    <span>مُتفَوّق</span>
-  </a>
-  <button id="logoutBtn" class="install-btn secondary hidden">تسجيل الخروج</button>
+<header>
+ <img class="logo" src="icon-512.png.png" alt="شعار مُتفَوّق">
+ <div>
+  <h2>مُتفَوّق</h2>
+  <p>لوحة إدارة المنصة التعليمية</p>
+ </div>
 </header>
 
 <main class="container">
-  <section class="admin-hero">
-    <p class="eyebrow">إدارة المنصة التعليمية</p>
-    <h1>لوحة تحكم المدير</h1>
-    <p>إدارة الملخصات وأوراق العمل والفيديوهات والاختبارات.</p>
-  </section>
 
-  <section id="loginBox" class="admin-panel login-box">
-    <h2>دخول المدير</h2>
-    <p class="muted">سجّل الدخول باستخدام حساب المدير.</p>
-    <form id="loginForm">
-      <label for="email">البريد الإلكتروني</label>
-      <input id="email" type="email" required autocomplete="username">
-      <label for="password">كلمة المرور</label>
-      <input id="password" type="password" required autocomplete="current-password">
-      <button class="admin-button" type="submit">تسجيل الدخول</button>
-    </form>
-  </section>
+<section id="loginBox" class="card login">
+ <h2>تسجيل دخول الإدارة</h2>
+ <p>سجّل الدخول باستخدام حساب الإدارة.</p>
 
-  <section id="dashboard" class="hidden">
-    <div id="message" aria-live="polite"></div>
+ <form id="loginForm">
+  <label>البريد الإلكتروني</label>
+  <input id="email" type="email" required autocomplete="username"
+   placeholder="البريد الإلكتروني">
 
-    <section class="admin-panel">
-      <h2 id="formTitle">إضافة محتوى جديد</h2>
-      <p class="muted">أدخل بيانات المحتوى ثم احفظه.</p>
+  <label>كلمة المرور</label>
+  <input id="password" type="password" required
+   autocomplete="current-password" placeholder="كلمة المرور">
 
-      <form id="resourceForm" class="admin-form">
-        <input type="hidden" id="resourceId">
+  <button id="loginBtn" type="submit" style="width:100%">
+   تسجيل الدخول
+  </button>
+ </form>
 
-        <div>
-          <label for="grade">الصف الدراسي</label>
-          <select id="grade" required>
-            <option value="">اختر الصف</option>
-            <option value="1">الأول</option>
-            <option value="2">الثاني</option>
-            <option value="3">الثالث</option>
-            <option value="4">الرابع</option>
-            <option value="5">الخامس</option>
-            <option value="6">السادس</option>
-            <option value="7">السابع</option>
-            <option value="8">الثامن</option>
-            <option value="9">التاسع</option>
-            <option value="10">العاشر</option>
-            <option value="11">الحادي عشر</option>
-          </select>
-        </div>
+ <div id="loginMessage" class="message hidden"></div>
+</section>
 
-        <div>
-          <label for="subject">المادة</label>
-          <select id="subject" required>
-            <option value="">اختر المادة</option>
-            <option value="arabic">اللغة العربية</option>
-            <option value="english">اللغة الإنجليزية</option>
-            <option value="math">الرياضيات</option>
-            <option value="science">العلوم</option>
-            <option value="islamic">التربية الإسلامية</option>
-            <option value="social">الدراسات الاجتماعية</option>
-            <option value="technology">التكنولوجيا</option>
-            <option value="art">التربية الفنية</option>
-            <option value="sports">التربية الرياضية</option>
-          </select>
-        </div>
+<section id="dashboard" class="hidden">
 
-        <div>
-          <label for="semester">الفصل الدراسي</label>
-          <select id="semester" required>
-            <option value="1">الفصل الأول</option>
-            <option value="2">الفصل الثاني</option>
-          </select>
-        </div>
+ <div class="card topline">
+  <div>
+   <h2>لوحة التحكم</h2>
+   <p id="adminEmail"></p>
+  </div>
+  <button id="logoutBtn" class="secondary">تسجيل الخروج</button>
+ </div>
 
-        <div>
-          <label for="resourceType">نوع المحتوى</label>
-          <select id="resourceType" required>
-            <option value="summaries">ملخصات</option>
-            <option value="worksheets">أوراق عمل</option>
-            <option value="videos">فيديوهات</option>
-            <option value="quizzes">اختبارات</option>
-          </select>
-        </div>
+ <div class="card">
+  <h2 id="formTitle">إضافة محتوى جديد</h2>
 
-        <div class="full">
-          <label for="title">عنوان المحتوى</label>
-          <input id="title" maxlength="180" required placeholder="مثال: ملخص الوحدة الأولى">
-        </div>
+  <form id="resourceForm">
+   <input type="hidden" id="resourceId">
 
-        <div class="full">
-          <label for="description">وصف المحتوى</label>
-          <textarea id="description" placeholder="اكتب وصفًا مختصرًا للمحتوى"></textarea>
-        </div>
+   <label>الصف الدراسي</label>
+   <select id="grade" required>
+    <option value="">اختر الصف</option>
+    <option value="1">الأول</option>
+    <option value="2">الثاني</option>
+    <option value="3">الثالث</option>
+    <option value="4">الرابع</option>
+    <option value="5">الخامس</option>
+    <option value="6">السادس</option>
+    <option value="7">السابع</option>
+    <option value="8">الثامن</option>
+    <option value="9">التاسع</option>
+    <option value="10">العاشر</option>
+    <option value="11">الحادي عشر</option>
+   </select>
 
-        <div class="full">
-          <label for="contentText">النص أو محتوى الاختبار (اختياري)</label>
-          <textarea id="contentText" placeholder="يمكنك كتابة نص الملخص أو محتوى إضافي هنا"></textarea>
-        </div>
+   <label>المادة</label>
+   <input id="subject" required placeholder="مثال: الكيمياء">
 
-        <div class="full">
-          <label for="videoUrl">رابط الفيديو (للفيديوهات)</label>
-          <input id="videoUrl" type="url" placeholder="https://www.youtube.com/...">
-        </div>
+   <label>الفصل الدراسي</label>
+   <select id="semester" required>
+    <option value="1">الفصل الأول</option>
+    <option value="2">الفصل الثاني</option>
+   </select>
 
-        <div class="full">
-          <label for="file">ملف PDF أو صورة (اختياري)</label>
-          <input id="file" type="file" accept=".pdf,image/jpeg,image/png">
-          <small class="muted">الحد الأقصى 20 ميغابايت.</small>
-        </div>
+   <label>نوع المحتوى</label>
+   <select id="type" required>
+    <option value="summaries">ملخصات</option>
+    <option value="worksheets">أوراق عمل</option>
+    <option value="videos">فيديوهات</option>
+    <option value="quizzes">اختبارات</option>
+   </select>
 
-        <div class="full">
-          <label>
-            <input id="published" type="checkbox">
-            نشر المحتوى للطلاب مباشرة
-          </label>
-        </div>
+   <label>عنوان المحتوى</label>
+   <input id="title" required placeholder="عنوان الدرس أو الملخص">
 
-        <div class="full" style="display:flex;gap:10px;flex-wrap:wrap">
-          <button id="saveBtn" class="admin-button" type="submit">حفظ المحتوى</button>
-          <button id="cancelBtn" class="admin-button secondary hidden" type="button">إلغاء التعديل</button>
-        </div>
-      </form>
-    </section>
+   <label>وصف المحتوى</label>
+   <textarea id="description" placeholder="وصف مختصر"></textarea>
 
-    <section class="admin-panel">
-      <div class="section-heading">
-        <h2>المحتويات المضافة</h2>
-        <button id="refreshBtn" class="admin-button secondary" type="button">تحديث</button>
-      </div>
-      <div id="resourceList" class="admin-list">
-        <p class="muted">جارٍ تحميل المحتوى...</p>
-      </div>
-    </section>
-  </section>
+   <label>النص التعليمي (اختياري)</label>
+   <textarea id="contentText" placeholder="اكتب المحتوى هنا"></textarea>
+
+   <label>رابط فيديو (اختياري)</label>
+   <input id="videoUrl" type="url" placeholder="https://...">
+
+   <label>رابط ملف (اختياري)</label>
+   <input id="fileUrl" type="url" placeholder="https://...">
+
+   <label>رفع ملف PDF أو صورة</label>
+   <input id="uploadFile" type="file"
+    accept=".pdf,.png,.jpg,.jpeg">
+
+   <label>
+    <input id="published" type="checkbox" checked
+     style="width:auto;margin:0 5px">
+    نشر المحتوى للطلاب
+   </label>
+
+   <div class="actions" style="margin-top:18px">
+    <button id="saveBtn" type="submit">حفظ المحتوى</button>
+    <button id="cancelEdit" type="button"
+     class="secondary hidden">إلغاء التعديل</button>
+   </div>
+  </form>
+
+  <div id="formMessage" class="message hidden"></div>
+ </div>
+
+ <div class="card">
+  <div class="topline">
+   <h2>المحتويات المضافة</h2>
+   <button id="refreshBtn" class="secondary">تحديث القائمة</button>
+  </div>
+  <div id="resourcesList">جارٍ تحميل المحتويات...</div>
+ </div>
+
+</section>
 </main>
 
-<footer>
-  <p>مُتفَوّق | معًا نحو التميز</p>
-</footer>
-
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase-config.js"></script>
 <script>
 (() => {
-  const $ = id => document.getElementById(id);
+ const $ = id => document.getElementById(id);
 
-  const loginBox = $("loginBox");
-  const dashboard = $("dashboard");
-  const message = $("message");
-  const form = $("resourceForm");
-  let client = null;
-  let currentUser = null;
+ const showMessage = (id, message) => {
+  const box = $(id);
+  box.textContent = message;
+  box.classList.remove("hidden");
+ };
 
-  const subjectNames = {
-    arabic:"اللغة العربية",english:"اللغة الإنجليزية",math:"الرياضيات",
-    science:"العلوم",islamic:"التربية الإسلامية",social:"الدراسات الاجتماعية",
-    technology:"التكنولوجيا",art:"التربية الفنية",sports:"التربية الرياضية"
-  };
+ const hideMessage = id => $(id).classList.add("hidden");
 
-  const typeNames = {
-    summaries:"ملخص",worksheets:"ورقة عمل",videos:"فيديو",quizzes:"اختبار"
-  };
+ const configURL = window.MUTAFAWIQ_SUPABASE_URL;
+ const configKEY = window.MUTAFAWIQ_SUPABASE_KEY;
 
-  function showMessage(text, type = "success") {
-    message.textContent = text;
-    message.className = "status " + type;
-    window.scrollTo({top:0,behavior:"smooth"});
+ if (!configURL || !configKEY || !window.supabase) {
+  showMessage("loginMessage",
+   "تعذر الاتصال بإعدادات Supabase. افحص ملف supabase-config.js.");
+  return;
+ }
+
+ const db = window.supabase.createClient(configURL, configKEY);
+ let currentUser = null;
+
+ function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+   "&":"&amp;","<":"&lt;",">":"&gt;",
+   '"':"&quot;","'":"&#39;"
+  }[char]));
+ }
+
+ async function checkAdmin(user) {
+  const {data,error} = await db
+   .from("profiles")
+   .select("role")
+   .eq("id",user.id)
+   .single();
+
+  if(error) throw error;
+  if(data.role !== "admin") {
+   throw new Error("هذا الحساب ليس لديه صلاحية الإدارة.");
+  }
+ }
+
+ function openDashboard(user) {
+  currentUser = user;
+  $("loginBox").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+  $("adminEmail").textContent = user.email || "";
+  loadResources();
+ }
+
+ $("loginForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  hideMessage("loginMessage");
+
+  const btn = $("loginBtn");
+  btn.disabled = true;
+  btn.textContent = "جارٍ تسجيل الدخول...";
+
+  try {
+   const {data,error} = await db.auth.signInWithPassword({
+    email:$("email").value.trim(),
+    password:$("password").value
+   });
+
+   if(error) throw error;
+
+   await checkAdmin(data.user);
+   openDashboard(data.user);
+
+  } catch(error) {
+   showMessage("loginMessage",
+    "تعذر تسجيل الدخول: " + (error.message || "خطأ غير معروف"));
+  } finally {
+   btn.disabled = false;
+   btn.textContent = "تسجيل الدخول";
+  }
+ });
+
+ $("logoutBtn").addEventListener("click", async () => {
+  await db.auth.signOut();
+  location.reload();
+ });
+
+ async function loadResources() {
+  $("resourcesList").textContent = "جارٍ تحميل المحتويات...";
+
+  const {data,error} = await db
+   .from("resources")
+   .select("*")
+   .order("created_at",{ascending:false});
+
+  if(error) {
+   $("resourcesList").textContent =
+    "تعذر تحميل المحتويات: " + error.message;
+   return;
   }
 
-  function clearMessage() {
-    message.textContent = "";
-    message.className = "";
+  if(!data || data.length === 0) {
+   $("resourcesList").textContent = "لا توجد محتويات مضافة حتى الآن.";
+   return;
   }
 
-  function escapeHTML(value) {
-    return String(value ?? "").replace(/[&<>"']/g, char => ({
-      "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-    })[char]);
-  }
+  $("resourcesList").innerHTML = data.map(item => `
+   <div class="resource">
+    <h3>${escapeHTML(item.title)}</h3>
+    <p>
+     الصف ${escapeHTML(item.grade)} |
+     ${escapeHTML(item.subject)} |
+     الفصل ${escapeHTML(item.semester)} |
+     ${escapeHTML(item.resource_type)}
+    </p>
+    <p>${escapeHTML(item.description || "")}</p>
+    <p>${item.is_published ? "منشور" : "غير منشور"}</p>
+    <div class="actions">
+     <button type="button" data-edit="${escapeHTML(item.id)}">
+      تعديل
+     </button>
+     <button type="button" class="danger"
+      data-delete="${escapeHTML(item.id)}">
+      حذف
+     </button>
+    </div>
+   </div>
+  `).join("");
 
-  async function initialize() {
-    if (!window.supabase ||
-        !window.MUTAFAWIQ_SUPABASE_URL ||
-        !window.MUTAFAWIQ_SUPABASE_KEY) {
-      showMessage("تعذر الاتصال بإعدادات Supabase. تأكد من ملف supabase-config.js.", "error");
-      return;
-    }
+  data.forEach(item => {
+   const editButton = $("resourcesList")
+    .querySelector(`[data-edit="${CSS.escape(item.id)}"]`);
 
-    client = window.supabase.createClient(
-      window.MUTAFAWIQ_SUPABASE_URL,
-      window.MUTAFAWIQ_SUPABASE_KEY
-    );
+   const deleteButton = $("resourcesList")
+    .querySelector(`[data-delete="${CSS.escape(item.id)}"]`);
 
-    const {data,error} = await client.auth.getSession();
-
-    if (error) {
-      showMessage("تعذر التحقق من جلسة الدخول: " + error.message, "error");
-      return;
-    }
-
-    if (data.session) {
-      await checkAdmin(data.session.user);
-    }
-  }
-
-  async function checkAdmin(user) {
-    currentUser = user;
-
-    const {data,error} = await client
-      .from("profiles")
-      .select("role")
-      .eq("id",user.id)
-      .maybeSingle();
-
-    if (error || !data || data.role !== "admin") {
-      loginBox.classList.remove("hidden");
-      dashboard.classList.add("hidden");
-      $("logoutBtn").classList.toggle("hidden",!user);
-      showMessage("هذا الحساب ليس لديه صلاحية المدير. استخدم حساب المدير المعتمد.", "error");
-      return;
-    }
-
-    loginBox.classList.add("hidden");
-    dashboard.classList.remove("hidden");
-    $("logoutBtn").classList.remove("hidden");
-    clearMessage();
-    await loadResources();
-  }
-
-  $("loginForm").addEventListener("submit",async event => {
-    event.preventDefault();
-    clearMessage();
-
-    if (!client) {
-      showMessage("إعداد الاتصال غير جاهز.", "error");
-      return;
-    }
-
-    const button = event.submitter;
-    button.disabled = true;
-    button.textContent = "جارٍ الدخول...";
-
-    const {data,error} = await client.auth.signInWithPassword({
-      email:$("email").value.trim(),
-      password:$("password").value
-    });
-
-    button.disabled = false;
-    button.textContent = "تسجيل الدخول";
-
-    if (error) {
-      showMessage("تعذر تسجيل الدخول: " + error.message, "error");
-      return;
-    }
-
-    await checkAdmin(data.user);
+   editButton.addEventListener("click", () => editResource(item));
+   deleteButton.addEventListener("click", () => deleteResource(item.id));
   });
+ }
 
-  $("logoutBtn").addEventListener("click",async () => {
-    if (!client) return;
-    await client.auth.signOut();
-    currentUser = null;
-    dashboard.classList.add("hidden");
-    loginBox.classList.remove("hidden");
-    $("logoutBtn").classList.add("hidden");
-    showMessage("تم تسجيل الخروج.");
-  });
+ function editResource(item) {
+  $("resourceId").value = item.id;
+  $("grade").value = item.grade;
+  $("subject").value = item.subject;
+  $("semester").value = item.semester;
+  $("type").value = item.resource_type;
+  $("title").value = item.title;
+  $("description").value = item.description || "";
+  $("contentText").value = item.content_text || "";
+  $("videoUrl").value = item.video_url || "";
+  $("fileUrl").value = item.file_url || "";
+  $("published").checked = item.is_published;
 
-  async function loadResources() {
-    $("resourceList").textContent = "جارٍ تحميل المحتوى...";
+  $("formTitle").textContent = "تعديل المحتوى";
+  $("saveBtn").textContent = "حفظ التعديلات";
+  $("cancelEdit").classList.remove("hidden");
+  hideMessage("formMessage");
+  window.scrollTo({top:0,behavior:"smooth"});
+ }
 
-    const {data,error} = await client
-      .from("resources")
-      .select("*")
-      .order("created_at",{ascending:false});
+ function resetForm() {
+  $("resourceForm").reset();
+  $("resourceId").value = "";
+  $("published").checked = true;
+  $("formTitle").textContent = "إضافة محتوى جديد";
+  $("saveBtn").textContent = "حفظ المحتوى";
+  $("cancelEdit").classList.add("hidden");
+ }
 
-    if (error) {
-      $("resourceList").textContent = "حدث خطأ أثناء تحميل المحتوى.";
-      showMessage(error.message,"error");
-      return;
-    }
+ $("cancelEdit").addEventListener("click", resetForm);
+ $("refreshBtn").addEventListener("click", loadResources);
 
-    $("resourceList").replaceChildren();
+ $("resourceForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  hideMessage("formMessage");
 
-    if (!data.length) {
-      $("resourceList").textContent = "لم تتم إضافة أي محتويات بعد.";
-      return;
-    }
+  const btn = $("saveBtn");
+  btn.disabled = true;
+  btn.textContent = "جارٍ الحفظ...";
 
-    data.forEach(item => {
-      const card = document.createElement("article");
-      card.className = "admin-item";
+  try {
+   const id = $("resourceId").value;
+   let fileUrl = $("fileUrl").value.trim();
 
-      const details = document.createElement("div");
-      const title = document.createElement("strong");
-      title.textContent = item.title;
+   const file = $("uploadFile").files[0];
 
-      const info = document.createElement("p");
-      info.textContent =
-        "الصف " + item.grade + " | " +
-        (subjectNames[item.subject] || item.subject) + " | " +
-        "الفصل " + item.semester + " | " +
-        (typeNames[item.resource_type] || item.resource_type) + " | " +
-        (item.is_published ? "منشور" : "مسودة");
-
-      details.append(title,info);
-
-      const actions = document.createElement("div");
-      actions.className = "admin-actions";
-
-      const edit = document.createElement("button");
-      edit.className = "admin-button secondary";
-      edit.textContent = "تعديل";
-      edit.addEventListener("click",() => editResource(item));
-
-      const remove = document.createElement("button");
-      remove.className = "admin-button danger";
-      remove.textContent = "حذف";
-      remove.addEventListener("click",() => deleteResource(item));
-
-      actions.append(edit,remove);
-      card.append(details,actions);
-      $("resourceList").appendChild(card);
-    });
-  }
-
-  function editResource(item) {
-    $("resourceId").value = item.id;
-    $("grade").value = item.grade;
-    $("subject").value = item.subject;
-    $("semester").value = item.semester;
-    $("resourceType").value = item.resource_type;
-    $("title").value = item.title || "";
-    $("description").value = item.description || "";
-    $("contentText").value = item.content_text || "";
-    $("videoUrl").value = item.video_url || "";
-    $("published").checked = item.is_published;
-    $("file").value = "";
-
-    $("formTitle").textContent = "تعديل المحتوى";
-    $("saveBtn").textContent = "حفظ التعديلات";
-    $("cancelBtn").classList.remove("hidden");
-    window.scrollTo({top:0,behavior:"smooth"});
-  }
-
-  function resetForm() {
-    form.reset();
-    $("resourceId").value = "";
-    $("formTitle").textContent = "إضافة محتوى جديد";
-    $("saveBtn").textContent = "حفظ المحتوى";
-    $("cancelBtn").classList.add("hidden");
-  }
-
-  $("cancelBtn").addEventListener("click",resetForm);
-  $("refreshBtn").addEventListener("click",loadResources);
-
-  async function uploadFile(file) {
-    if (!file) return null;
-
-    if (file.size > 20 * 1024 * 1024) {
-      throw new Error("حجم الملف أكبر من 20 ميغابايت.");
-    }
-
+   if(file) {
     const allowed = [
-      "application/pdf",
-      "image/jpeg",
-      "image/png"
+     "application/pdf","image/png","image/jpeg"
     ];
 
-    if (!allowed.includes(file.type)) {
-      throw new Error("نوع الملف غير مسموح. استخدم PDF أو JPG أو PNG.");
+    if(!allowed.includes(file.type)) {
+     throw new Error("نوع الملف غير مدعوم. ارفع PDF أو صورة.");
     }
 
-    const extension = file.name.split(".").pop().toLowerCase();
-    const path = currentUser.id + "/" + Date.now() + "-" +
-      crypto.randomUUID() + "." + extension;
+    if(file.size > 20 * 1024 * 1024) {
+     throw new Error("حجم الملف أكبر من 20 ميجابايت.");
+    }
 
-    const {error} = await client.storage
-      .from("learning-files")
-      .upload(path,file,{upsert:false});
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+    const path = currentUser.id + "/" + Date.now() + "-" + safeName;
 
-    if (error) throw error;
+    const {error:uploadError} = await db.storage
+     .from("learning-files")
+     .upload(path,file,{upsert:false});
 
-    const {data} = client.storage
-      .from("learning-files")
-      .getPublicUrl(path);
+    if(uploadError) throw uploadError;
 
-    return data.publicUrl;
+    const {data:urlData} = db.storage
+     .from("learning-files")
+     .getPublicUrl(path);
+
+    fileUrl = urlData.publicUrl;
+   }
+
+   const record = {
+    grade:Number($("grade").value),
+    subject:$("subject").value.trim(),
+    semester:Number($("semester").value),
+    resource_type:$("type").value,
+    title:$("title").value.trim(),
+    description:$("description").value.trim(),
+    content_text:$("contentText").value.trim(),
+    video_url:$("videoUrl").value.trim() || null,
+    file_url:fileUrl || null,
+    is_published:$("published").checked
+   };
+
+   let result;
+
+   if(id) {
+    result = await db.from("resources").update(record).eq("id",id);
+   } else {
+    record.created_by = currentUser.id;
+    result = await db.from("resources").insert(record);
+   }
+
+   if(result.error) throw result.error;
+
+   showMessage("formMessage","تم حفظ المحتوى بنجاح.");
+   resetForm();
+   await loadResources();
+
+  } catch(error) {
+   showMessage("formMessage",
+    "حدث خطأ: " + (error.message || "تعذر حفظ المحتوى"));
+  } finally {
+   btn.disabled = false;
+   btn.textContent = $("resourceId").value ?
+    "حفظ التعديلات" : "حفظ المحتوى";
+  }
+ });
+
+ async function deleteResource(id) {
+  if(!confirm("هل أنت متأكد من حذف هذا المحتوى؟")) return;
+
+  const {error} = await db.from("resources").delete().eq("id",id);
+
+  if(error) {
+   alert("تعذر الحذف: " + error.message);
+   return;
   }
 
-  form.addEventListener("submit",async event => {
-    event.preventDefault();
-    clearMessage();
+  loadResources();
+ }
 
-    const saveButton = $("saveBtn");
-    saveButton.disabled = true;
-    saveButton.textContent = "جارٍ الحفظ...";
+ async function initialize() {
+  const {data,error} = await db.auth.getSession();
 
-    try {
-      const id = $("resourceId").value;
-      const file = $("file").files[0];
-      const fileUrl = await uploadFile(file);
-
-      const record = {
-        grade:Number($("grade").value),
-        subject:$("subject").value,
-        semester:Number($("semester").value),
-        resource_type:$("resourceType").value,
-        title:$("title").value.trim(),
-        description:$("description").value.trim() || null,
-        content_text:$("contentText").value.trim() || null,
-        video_url:$("videoUrl").value.trim() || null,
-        is_published:$("published").checked
-      };
-
-      if (fileUrl) record.file_url = fileUrl;
-
-      if (id) {
-        const {error} = await client
-          .from("resources")
-          .update(record)
-          .eq("id",id);
-
-        if (error) throw error;
-        showMessage("تم تعديل المحتوى بنجاح.");
-      } else {
-        record.created_by = currentUser.id;
-
-        const {error} = await client
-          .from("resources")
-          .insert(record);
-
-        if (error) throw error;
-        showMessage("تمت إضافة المحتوى بنجاح.");
-      }
-
-      resetForm();
-      await loadResources();
-
-    } catch (error) {
-      showMessage("تعذر حفظ المحتوى: " + error.message,"error");
-    } finally {
-      saveButton.disabled = false;
-      saveButton.textContent = $("resourceId").value ?
-        "حفظ التعديلات" : "حفظ المحتوى";
-    }
-  });
-
-  async function deleteResource(item) {
-    if (!confirm("هل أنت متأكد من حذف: " + item.title + "؟")) return;
-
-    const {error} = await client
-      .from("resources")
-      .delete()
-      .eq("id",item.id);
-
-    if (error) {
-      showMessage("تعذر حذف المحتوى: " + error.message,"error");
-      return;
-    }
-
-    showMessage("تم حذف المحتوى.");
-    await loadResources();
+  if(error) {
+   showMessage("loginMessage",error.message);
+   return;
   }
 
-  initialize();
+  const user = data.session?.user;
+  if(!user) return;
+
+  try {
+   await checkAdmin(user);
+   openDashboard(user);
+  } catch(error) {
+   showMessage("loginMessage",
+    "تعذر فتح لوحة الإدارة: " + error.message);
+  }
+ }
+
+ initialize();
 })();
 </script>
+
 </body>
 </html>
