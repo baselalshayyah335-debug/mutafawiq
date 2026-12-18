@@ -57,3 +57,53 @@ let deferredPrompt;const installBtn=$("#installBtn");
 window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;installBtn.hidden=false});
 installBtn.addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installBtn.hidden=true});
 if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error))}
+
+
+// تسجيل الطلاب عبر Supabase Auth (المفتاح المستخدم Publishable Key عام ومخصص للمتصفح).
+(function setupStudentAuth(){
+ const panel=document.querySelector('#authPanel');
+ const openBtn=document.querySelector('#authOpenBtn');
+ const closeBtn=document.querySelector('#authCloseBtn');
+ const logoutBtn=document.querySelector('#authLogoutBtn');
+ const form=document.querySelector('#authForm');
+ const emailInput=document.querySelector('#authEmail');
+ const passwordInput=document.querySelector('#authPassword');
+ const submitBtn=document.querySelector('#authSubmitBtn');
+ const modeBtn=document.querySelector('#authModeBtn');
+ const message=document.querySelector('#authMessage');
+ const userLabel=document.querySelector('#authUser');
+ const hint=document.querySelector('#authHint');
+ if(!window.supabase || !window.MUTAFAWIQ_SUPABASE_URL || !window.MUTAFAWIQ_SUPABASE_KEY){
+   if(openBtn) openBtn.addEventListener('click',()=>{panel.hidden=false;message.textContent='تعذر تحميل خدمة الحسابات. تحقق من اتصال الإنترنت ثم حدّث الصفحة.';});
+   return;
+ }
+ const client=window.supabase.createClient(window.MUTAFAWIQ_SUPABASE_URL,window.MUTAFAWIQ_SUPABASE_KEY);
+ let mode='login';
+ function showMessage(text,kind='info'){message.textContent=text;message.style.color=kind==='error'?'#b42318':kind==='success'?'#187443':'#4d5570';}
+ function setMode(next){mode=next;const signup=mode==='signup';submitBtn.textContent=signup?'إنشاء الحساب':'تسجيل الدخول';modeBtn.textContent=signup?'لديك حساب؟ سجّل الدخول':'ليس لديك حساب؟ أنشئ حساباً جديداً';hint.textContent=signup?'أدخل بريدك الإلكتروني وأنشئ كلمة مرور من 8 أحرف على الأقل.':'سجّل الدخول لمتابعة حسابك الدراسي.';passwordInput.autocomplete=signup?'new-password':'current-password';showMessage('');}
+ function setUser(user){const signedIn=!!user;openBtn.hidden=signedIn;logoutBtn.hidden=!signedIn;userLabel.hidden=!signedIn;userLabel.textContent=signedIn?(user.email||'حساب الطالب'):'';if(signedIn){panel.hidden=true;}}
+ openBtn.addEventListener('click',()=>{panel.hidden=false;emailInput.focus();});
+ closeBtn.addEventListener('click',()=>{panel.hidden=true;});
+ modeBtn.addEventListener('click',()=>setMode(mode==='login'?'signup':'login'));
+ form.addEventListener('submit',async e=>{
+   e.preventDefault();submitBtn.disabled=true;submitBtn.textContent='جارٍ التنفيذ...';showMessage('');
+   const email=emailInput.value.trim();const password=passwordInput.value;
+   try{
+     if(mode==='signup'){
+       const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
+       if(error) throw error;
+       if(data.session){showMessage('تم إنشاء الحساب وتسجيل الدخول بنجاح.','success');setUser(data.user);}
+       else showMessage('تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط رابط التأكيد، ثم ارجع وسجّل الدخول.','success');
+     }else{
+       const {data,error}=await client.auth.signInWithPassword({email,password});
+       if(error) throw error;
+       showMessage('تم تسجيل الدخول بنجاح.','success');setUser(data.user);
+     }
+   }catch(err){showMessage(err.message||'حدث خطأ. حاول مرة أخرى.','error');}
+   finally{submitBtn.disabled=false;submitBtn.textContent=mode==='signup'?'إنشاء الحساب':'تسجيل الدخول';}
+ });
+ logoutBtn.addEventListener('click',async()=>{logoutBtn.disabled=true;const {error}=await client.auth.signOut();logoutBtn.disabled=false;if(error)showMessage(error.message,'error');else{setUser(null);panel.hidden=false;setMode('login');showMessage('تم تسجيل الخروج.','success');}});
+ client.auth.getSession().then(({data})=>setUser(data.session?.user||null));
+ client.auth.onAuthStateChange((_event,session)=>setUser(session?.user||null));
+ setMode('login');
+})();

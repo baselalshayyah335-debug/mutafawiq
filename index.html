@@ -13,7 +13,7 @@
 <body>
   <header class="topbar">
     <a class="brand" href="#" aria-label="متفوق"><span class="brand-mark">م</span><span>مُتفَوّق</span></a>
-    <button id="installBtn" class="install-btn" hidden>تثبيت التطبيق</button>
+    <div class="top-actions"><span id="authUser" class="auth-user" hidden></span><button id="authOpenBtn" class="install-btn">دخول الطلاب</button><button id="authLogoutBtn" class="install-btn secondary" hidden>تسجيل الخروج</button><button id="installBtn" class="install-btn" hidden>تثبيت التطبيق</button></div>
   </header>
 
   <main class="container">
@@ -28,6 +28,17 @@
         <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
         <div class="book">مُ</div><div class="spark spark-one">✦</div><div class="spark spark-two">✧</div>
       </div>
+    </section>
+
+    <section id="authPanel" class="auth-panel" aria-labelledby="authTitle" hidden>
+      <div class="auth-panel-head"><div><p class="eyebrow">حساب الطالب</p><h2 id="authTitle">مرحباً بك في مُتفَوّق</h2><p id="authHint" class="muted">أنشئ حساباً أو سجّل الدخول بالبريد الإلكتروني.</p></div><button id="authCloseBtn" class="auth-close" type="button" aria-label="إغلاق">×</button></div>
+      <form id="authForm" class="auth-form">
+        <label for="authEmail">البريد الإلكتروني</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+        <label for="authPassword">كلمة المرور</label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل" required>
+        <button id="authSubmitBtn" class="primary-btn compact" type="submit">تسجيل الدخول</button>
+      </form>
+      <p id="authMessage" class="auth-message" role="status" aria-live="polite"></p>
+      <button id="authModeBtn" class="auth-mode-btn" type="button">ليس لديك حساب؟ أنشئ حساباً جديداً</button>
     </section>
 
     <section class="stats" aria-label="ملخص التقدم">
@@ -64,6 +75,8 @@
     <form method="dialog"><button class="close-btn" aria-label="إغلاق">×</button></form>
     <div id="quizContent"></div>
   </dialog>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
