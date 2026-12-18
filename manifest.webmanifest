@@ -1,0 +1,15 @@
+{
+  "name": "مُتفَوّق - المنصة الدراسية",
+  "short_name": "مُتفَوّق",
+  "description": "اختبارات ومتابعة دراسية لطلاب المنهاج الفلسطيني",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f9fd",
+  "theme_color": "#4338ca",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
