@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#4338ca">
   <title>المادة الدراسية | مُتفَوّق</title>
   <link rel="stylesheet" href="styles.css">
+
   <style>
     .lesson-hero {
       background: linear-gradient(120deg,#28216f,#5146d2,#766ef0);
@@ -14,30 +15,69 @@
       border-radius: 22px;
       margin-bottom: 25px;
     }
-    .lesson-card {
+
+    .semester-card {
       background: white;
       padding: 22px;
       border: 1px solid var(--line);
       border-radius: 17px;
-      margin-bottom: 15px;
+      margin-bottom: 20px;
     }
-    .lesson-card h3 { margin-top: 0; }
+
+    .semester-card h2 {
+      margin-top: 0;
+      color: var(--ink);
+    }
+
     .lesson-links {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(auto-fit,minmax(130px,1fr));
       gap: 12px;
     }
+
     .lesson-links a {
-      display: inline-block;
+      display: block;
       background: var(--pale);
       color: var(--purple);
-      padding: 12px 18px;
+      padding: 15px 10px;
       border-radius: 12px;
       text-decoration: none;
       font-weight: 700;
+      text-align: center;
+    }
+
+    .lesson-links a:hover {
+      background: var(--purple);
+      color: white;
+    }
+
+    .content-section {
+      background: white;
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      margin-bottom: 18px;
+      scroll-margin-top: 90px;
+    }
+
+    .content-section h2 {
+      color: var(--ink);
+      margin-top: 0;
+    }
+
+    .empty-message {
+      color: var(--muted);
+      line-height: 1.8;
+    }
+
+    .back-link {
+      color: white;
+      text-decoration: none;
+      font-weight: bold;
     }
   </style>
 </head>
+
 <body>
 
 <header class="topbar">
@@ -45,48 +85,82 @@
     <img src="icon-512.png.png" alt="شعار مُتفَوّق">
     <span>مُتفَوّق</span>
   </a>
+
   <a href="grades.html" class="home-link">الصفوف ←</a>
 </header>
 
 <main class="container">
+
   <section class="lesson-hero">
     <p>المنهاج الفلسطيني</p>
     <h1 id="subjectTitle">المادة الدراسية</h1>
     <p id="gradeTitle"></p>
   </section>
 
-  <section class="lesson-card">
+  <section class="semester-card">
     <h2>الفصل الدراسي الأول</h2>
     <div class="lesson-links">
-      <a href="#summaries">الملخصات</a>
-      <a href="#videos">الفيديوهات التعليمية</a>
-      <a href="#tests">الاختبارات</a>
+      <a href="#summaries1">📚 الملخصات</a>
+      <a href="#videos1">🎬 الفيديوهات</a>
+      <a href="#tests1">📝 الاختبارات</a>
     </div>
   </section>
 
-  <section class="lesson-card">
+  <section class="semester-card">
     <h2>الفصل الدراسي الثاني</h2>
     <div class="lesson-links">
-      <a href="#summaries">الملخصات</a>
-      <a href="#videos">الفيديوهات التعليمية</a>
-      <a href="#tests">الاختبارات</a>
+      <a href="#summaries2">📚 الملخصات</a>
+      <a href="#videos2">🎬 الفيديوهات</a>
+      <a href="#tests2">📝 الاختبارات</a>
     </div>
   </section>
 
-  <section class="lesson-card" id="summaries">
-    <h3>الملخصات</h3>
-    <p>سيتم إضافة ملخصات المادة للفصلين الدراسيين هنا.</p>
+  <h2>الفصل الدراسي الأول</h2>
+
+  <section class="content-section" id="summaries1">
+    <h2>📚 ملخصات الفصل الأول</h2>
+    <p class="empty-message">
+      سيتم إضافة ملخصات المادة بصيغة PDF هنا.
+    </p>
   </section>
 
-  <section class="lesson-card" id="videos">
-    <h3>الفيديوهات التعليمية</h3>
-    <p>سيتم إضافة شروحات المنهاج الفلسطيني هنا.</p>
+  <section class="content-section" id="videos1">
+    <h2>🎬 فيديوهات الفصل الأول</h2>
+    <p class="empty-message">
+      سيتم إضافة شروحات المنهاج الفلسطيني هنا.
+    </p>
   </section>
 
-  <section class="lesson-card" id="tests">
-    <h3>الاختبارات</h3>
-    <p>سيتم إضافة اختبارات تفاعلية للمادة هنا.</p>
+  <section class="content-section" id="tests1">
+    <h2>📝 اختبارات الفصل الأول</h2>
+    <p class="empty-message">
+      سيتم إضافة الاختبارات التفاعلية هنا.
+    </p>
   </section>
+
+  <h2>الفصل الدراسي الثاني</h2>
+
+  <section class="content-section" id="summaries2">
+    <h2>📚 ملخصات الفصل الثاني</h2>
+    <p class="empty-message">
+      سيتم إضافة ملخصات المادة بصيغة PDF هنا.
+    </p>
+  </section>
+
+  <section class="content-section" id="videos2">
+    <h2>🎬 فيديوهات الفصل الثاني</h2>
+    <p class="empty-message">
+      سيتم إضافة شروحات المنهاج الفلسطيني هنا.
+    </p>
+  </section>
+
+  <section class="content-section" id="tests2">
+    <h2>📝 اختبارات الفصل الثاني</h2>
+    <p class="empty-message">
+      سيتم إضافة الاختبارات التفاعلية هنا.
+    </p>
+  </section>
+
 </main>
 
 <footer>
@@ -95,6 +169,7 @@
 
 <script>
 const params = new URLSearchParams(location.search);
+
 const grade = Number(params.get("grade"));
 const subject = params.get("subject");
 
@@ -111,8 +186,17 @@ const names = {
 };
 
 const grades = [
-  "الأول","الثاني","الثالث","الرابع","الخامس","السادس",
-  "السابع","الثامن","التاسع","العاشر","الحادي عشر"
+  "الأول",
+  "الثاني",
+  "الثالث",
+  "الرابع",
+  "الخامس",
+  "السادس",
+  "السابع",
+  "الثامن",
+  "التاسع",
+  "العاشر",
+  "الحادي عشر"
 ];
 
 document.getElementById("subjectTitle").textContent =
@@ -122,6 +206,9 @@ document.getElementById("gradeTitle").textContent =
   grade >= 1 && grade <= 11
     ? "الصف " + grades[grade - 1]
     : "يرجى اختيار الصف من صفحة الصفوف";
+
+document.title =
+  (names[subject] || "المادة الدراسية") + " | مُتفَوّق";
 </script>
 
 </body>
