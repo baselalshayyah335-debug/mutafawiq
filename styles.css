@@ -706,3 +706,38 @@ header .brand,
   align-items: center;
   gap: 10px;
 }
+/* إصلاح الصور في صفحة اختيار الصفوف */
+.grades-hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.grades-hero img,
+.grade-grid img {
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.grade-grid {
+  position: relative;
+  z-index: 1;
+}
+
+.grade-card {
+  position: relative;
+  z-index: 1;
+}
+
+/* منع أي صورة خلفية من تغطية الصفحة */
+body {
+  background-size: cover;
+  background-position: center;
+}
+
+@media (max-width: 760px) {
+  .grade-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
