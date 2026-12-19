@@ -1,109 +1,359 @@
-const subjects=[
- {name:"الكيمياء",icon:"🧪",desc:"تدرب على المفاهيم والتفاعلات",questions:[
-  {q:"ما العدد الذري لعنصر الكربون؟",a:["4","6","8","12"],correct:1,why:"العدد الذري للكربون هو 6، أي أن نواته تحتوي على 6 بروتونات."},
-  {q:"أي الروابط التالية تُمثّل رابطة تساهمية مزدوجة؟",a:["H—H","O=O","NaCl","Ne"],correct:1,why:"الرابطة المزدوجة تتضمن زوجين مشتركين من الإلكترونات."},
-  {q:"ما وحدة قياس التركيز المولاري؟",a:["g","mol/L","mL","kg"],correct:1,why:"المولارية هي عدد مولات المذاب لكل لتر من المحلول."}
- ]},
- {name:"الفيزياء",icon:"⚛️",desc:"افهم القوانين وحل المسائل",questions:[
-  {q:"ما وحدة قياس الشغل في النظام الدولي؟",a:["نيوتن","واط","جول","متر"],correct:2,why:"يقاس الشغل بوحدة الجول."},
-  {q:"في حركة المقذوفات بإهمال مقاومة الهواء، أي المركبات ثابتة؟",a:["المركبة الأفقية للسرعة","المركبة الرأسية","كلتاهما تتغيران","لا شيء"],correct:0,why:"تبقى المركبة الأفقية للسرعة ثابتة لأن التسارع الأفقي يساوي صفراً."},
-  {q:"ما تسارع الجاذبية قرب سطح الأرض تقريباً؟",a:["2.8 m/s²","9.8 m/s²","15 m/s²"," zero"],correct:1,why:"تبلغ قيمة تسارع الجاذبية تقريباً 9.8 متر لكل ثانية مربعة."}
- ]},
- {name:"الرياضيات",icon:"📐",desc:"اختبر مهاراتك خطوة بخطوة",questions:[
-  {q:"ما قيمة |−7|؟",a:["−7","0","7","14"],correct:2,why:"القيمة المطلقة تمثل البعد عن الصفر، لذلك |−7| = 7."},
-  {q:"ما قيمة sin(30°)؟",a:["0","1/2","√2/2","1"],correct:1,why:"القيمة المثلثية المعروفة لجيب 30 درجة هي نصف."},
-  {q:"إذا كان f(x)=2x+1، فما f(3)؟",a:["5","6","7","8"],correct:2,why:"نعوض x=3: 2×3+1=7."}
- ]},
- {name:"الأحياء",icon:"🧬",desc:"راجع أجهزة الجسم والخلية",questions:[
-  {q:"ما الوحدة الأساسية في بناء الكائن الحي؟",a:["النسيج","العضو","الخلية","الجهاز"],correct:2,why:"الخلية هي الوحدة التركيبية والوظيفية الأساسية للكائنات الحية."},
-  {q:"أي عضلة توجد في جدار الأمعاء؟",a:["هيكلية","ملساء","قلبية","إرادية"],correct:1,why:"تحتوي جدران الأمعاء على عضلات ملساء لا إرادية."}
- ]},
- {name:"اللغة العربية",icon:"✍️",desc:"النحو والبلاغة والأدب",questions:[
-  {q:"ما نوع كلمة «هذا»؟",a:["اسم إشارة","اسم موصول","ضمير","حرف"],correct:0,why:"هذا اسم إشارة للمفرد المذكر القريب."},
-  {q:"أي مما يلي يُعد فعلاً مضارعاً؟",a:["كتب","اكتب","يكتب","كاتب"],correct:2,why:"يكتب فعل مضارع."}
- ]},
- {name:"اللغة الإنجليزية",icon:"🔤",desc:"قواعد ومفردات وتدريب",questions:[
-  {q:"Choose the correct pronoun: Sara is a student. ___ is clever.",a:["He","She","They","It"],correct:1,why:"نستخدم She للإشارة إلى Sara."},
-  {q:"What is the past form of 'go'?",a:["goed","gone","went","going"],correct:2,why:"الماضي البسيط من go هو went."}
- ]},
- {name:"التكنولوجيا",icon:"💻",desc:"مهارات رقمية ومفاهيم تقنية",questions:[
-  {q:"ماذا تعني HTML؟",a:["لغة ترميز النص التشعبي","نظام تشغيل","قاعدة بيانات","لغة لتصميم الصور"],correct:0,why:"HTML هي لغة ترميز تُستخدم لبناء هيكل صفحات الويب."}
- ]},
- {name:"التربية الإسلامية",icon:"📖",desc:"مراجعة المفاهيم والدروس",questions:[
-  {q:"كم عدد أركان الإسلام؟",a:["أربعة","خمسة","ستة","سبعة"],correct:1,why:"أركان الإسلام خمسة."}
- ]}
-];
-const $=s=>document.querySelector(s);
-let current=null,index=0,score=0,chosen=null,answered=false;
-const grid=$("#subjectGrid");
-subjects.forEach((s,i)=>{const b=document.createElement("button");b.className="subject-card";b.innerHTML=`<span class="subject-emoji">${s.icon}</span><strong>${s.name}</strong><small>${s.questions.length} أسئلة تدريبية</small>`;b.addEventListener("click",()=>startQuiz(i));grid.appendChild(b)});
-function stats(){const n=Number(localStorage.getItem("mut_quizzes")||0),best=localStorage.getItem("mut_best");$("#quizCount").textContent=n;$("#bestScore").textContent=best===null?"—":best+"%"}
-function startQuiz(i){current=subjects[i];index=0;score=0;$("#quizDialog").showModal();renderQuestion()}
-function renderQuestion(){
- const q=current.questions[index];chosen=null;answered=false;
- $("#quizContent").innerHTML=`<p class="eyebrow">${current.name} · السؤال ${index+1} من ${current.questions.length}</p><h2 class="quiz-title">اختبر معلوماتك</h2><div class="question">${q.q}</div><div class="answers">${q.a.map((a,i)=>`<button class="answer" data-i="${i}">${["أ","ب","ج","د"][i]}. ${a}</button>`).join("")}</div><div id="feedback"></div><div class="quiz-actions"><span class="muted">النتيجة: ${score}</span><button id="nextBtn" disabled>${index===current.questions.length-1?"إنهاء الاختبار":"السؤال التالي"}</button></div>`;
- document.querySelectorAll(".answer").forEach(b=>b.addEventListener("click",()=>choose(Number(b.dataset.i))));
- $("#nextBtn").addEventListener("click",nextQuestion);
-}
-function choose(i){if(answered)return;answered=true;chosen=i;const q=current.questions[index];if(i===q.correct)score++;document.querySelectorAll(".answer").forEach((b,n)=>{b.disabled=true;if(n===q.correct)b.classList.add("correct");else if(n===i)b.classList.add("wrong")});$("#feedback").innerHTML=`<div class="feedback">${i===q.correct?"إجابة صحيحة! أحسنت.":"ليست الإجابة الصحيحة."} ${q.why}</div>`;$("#nextBtn").disabled=false;$("#quizContent .quiz-actions .muted").textContent=`النتيجة: ${score}`}
-function nextQuestion(){if(index<current.questions.length-1){index++;renderQuestion();return}const pct=Math.round(score/current.questions.length*100);const n=Number(localStorage.getItem("mut_quizzes")||0)+1;localStorage.setItem("mut_quizzes",n);const old=Number(localStorage.getItem("mut_best")||0);localStorage.setItem("mut_best",Math.max(old,pct));stats();$("#quizContent").innerHTML=`<div style="text-align:center;padding:28px 5px"><div style="font-size:48px">🏆</div><p class="eyebrow">انتهى الاختبار</p><h2 class="quiz-title">${current.name}</h2><div style="font-size:42px;font-weight:800;color:#4338ca">${pct}%</div><p class="muted">أجبت إجابة صحيحة عن ${score} من ${current.questions.length} أسئلة.</p><button class="primary-btn compact" id="finishBtn">العودة للمواد</button></div>`;$("#finishBtn").addEventListener("click",()=>$("#quizDialog").close())}
-const taskForm=$("#taskForm"),taskInput=$("#taskInput"),taskList=$("#taskList");
-let tasks=JSON.parse(localStorage.getItem("mut_tasks")||"[]");
-function saveTasks(){localStorage.setItem("mut_tasks",JSON.stringify(tasks));renderTasks()}
-function renderTasks(){taskList.innerHTML="";tasks.forEach((t,i)=>{const li=document.createElement("li");li.className=t.done?"done":"";const cb=document.createElement("input");cb.type="checkbox";cb.checked=t.done;cb.addEventListener("change",()=>{tasks[i].done=cb.checked;saveTasks()});const span=document.createElement("span");span.textContent=t.text;li.append(cb,span);taskList.append(li)})}
-taskForm.addEventListener("submit",e=>{e.preventDefault();const text=taskInput.value.trim();if(!text)return;tasks.push({text,done:false});taskInput.value="";saveTasks()});
-stats();renderTasks();$("#year").textContent=new Date().getFullYear();
-let deferredPrompt;const installBtn=$("#installBtn");
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredPrompt=e;installBtn.hidden=false});
-installBtn.addEventListener("click",async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;installBtn.hidden=true});
-if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(console.error))}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لوحة الإدارة | متفوق</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      background: #f5f6fc;
+      font-family: Cairo, sans-serif;
+      color: #18213b;
+    }
+    .admin-wrap {
+      width: min(950px, 94%);
+      margin: 35px auto;
+    }
+    .admin-head, .panel {
+      background: white;
+      padding: 22px;
+      border-radius: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 5px 20px #18213b0b;
+    }
+    h1 { margin-top: 0; }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 10px;
+      margin: 7px 0 14px;
+      font: inherit;
+      background: white;
+    }
+    textarea { min-height: 85px; }
+    button {
+      border: 0;
+      background: #4338ca;
+      color: white;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font: inherit;
+      cursor: pointer;
+      margin: 4px;
+    }
+    button.secondary { background: #64748b; }
+    button.danger { background: #dc2626; }
+    .resource {
+      border: 1px solid #e8e8ef;
+      border-radius: 12px;
+      padding: 15px;
+      margin: 12px 0;
+      background: #fff;
+    }
+    .muted { color: #68728a; }
+    .hidden { display: none; }
+    #message { margin: 12px 0; font-weight: bold; }
+    label { font-weight: 700; }
+  </style>
+</head>
+<body>
 
+<div class="admin-wrap">
+  <header class="admin-head">
+    <h1>🎓 لوحة إدارة متفوق</h1>
+    <p class="muted">إدارة الملخصات والفيديوهات والاختبارات</p>
+    <a href="index.html">العودة إلى الموقع</a>
+  </header>
 
-// تسجيل الطلاب عبر Supabase Auth (المفتاح المستخدم Publishable Key عام ومخصص للمتصفح).
-(function setupStudentAuth(){
- const panel=document.querySelector('#authPanel');
- const openBtn=document.querySelector('#authOpenBtn');
- const closeBtn=document.querySelector('#authCloseBtn');
- const logoutBtn=document.querySelector('#authLogoutBtn');
- const form=document.querySelector('#authForm');
- const emailInput=document.querySelector('#authEmail');
- const passwordInput=document.querySelector('#authPassword');
- const submitBtn=document.querySelector('#authSubmitBtn');
- const modeBtn=document.querySelector('#authModeBtn');
- const message=document.querySelector('#authMessage');
- const userLabel=document.querySelector('#authUser');
- const hint=document.querySelector('#authHint');
- if(!window.supabase || !window.MUTAFAWIQ_SUPABASE_URL || !window.MUTAFAWIQ_SUPABASE_KEY){
-   if(openBtn) openBtn.addEventListener('click',()=>{panel.hidden=false;message.textContent='تعذر تحميل خدمة الحسابات. تحقق من اتصال الإنترنت ثم حدّث الصفحة.';});
-   return;
- }
- const client=window.supabase.createClient(window.MUTAFAWIQ_SUPABASE_URL,window.MUTAFAWIQ_SUPABASE_KEY);
- let mode='login';
- function showMessage(text,kind='info'){message.textContent=text;message.style.color=kind==='error'?'#b42318':kind==='success'?'#187443':'#4d5570';}
- function setMode(next){mode=next;const signup=mode==='signup';submitBtn.textContent=signup?'إنشاء الحساب':'تسجيل الدخول';modeBtn.textContent=signup?'لديك حساب؟ سجّل الدخول':'ليس لديك حساب؟ أنشئ حساباً جديداً';hint.textContent=signup?'أدخل بريدك الإلكتروني وأنشئ كلمة مرور من 8 أحرف على الأقل.':'سجّل الدخول لمتابعة حسابك الدراسي.';passwordInput.autocomplete=signup?'new-password':'current-password';showMessage('');}
- function setUser(user){const signedIn=!!user;openBtn.hidden=signedIn;logoutBtn.hidden=!signedIn;userLabel.hidden=!signedIn;userLabel.textContent=signedIn?(user.email||'حساب الطالب'):'';if(signedIn){panel.hidden=true;}}
- openBtn.addEventListener('click',()=>{panel.hidden=false;emailInput.focus();});
- closeBtn.addEventListener('click',()=>{panel.hidden=true;});
- modeBtn.addEventListener('click',()=>setMode(mode==='login'?'signup':'login'));
- form.addEventListener('submit',async e=>{
-   e.preventDefault();submitBtn.disabled=true;submitBtn.textContent='جارٍ التنفيذ...';showMessage('');
-   const email=emailInput.value.trim();const password=passwordInput.value;
-   try{
-     if(mode==='signup'){
-       const {data,error}=await client.auth.signUp({email,password,options:{emailRedirectTo:location.origin+location.pathname}});
-       if(error) throw error;
-       if(data.session){showMessage('تم إنشاء الحساب وتسجيل الدخول بنجاح.','success');setUser(data.user);}
-       else showMessage('تم إنشاء الحساب. افتح بريدك الإلكتروني واضغط رابط التأكيد، ثم ارجع وسجّل الدخول.','success');
-     }else{
-       const {data,error}=await client.auth.signInWithPassword({email,password});
-       if(error) throw error;
-       showMessage('تم تسجيل الدخول بنجاح.','success');setUser(data.user);
-     }
-   }catch(err){showMessage(err.message||'حدث خطأ. حاول مرة أخرى.','error');}
-   finally{submitBtn.disabled=false;submitBtn.textContent=mode==='signup'?'إنشاء الحساب':'تسجيل الدخول';}
- });
- logoutBtn.addEventListener('click',async()=>{logoutBtn.disabled=true;const {error}=await client.auth.signOut();logoutBtn.disabled=false;if(error)showMessage(error.message,'error');else{setUser(null);panel.hidden=false;setMode('login');showMessage('تم تسجيل الخروج.','success');}});
- client.auth.getSession().then(({data})=>setUser(data.session?.user||null));
- client.auth.onAuthStateChange((_event,session)=>setUser(session?.user||null));
- setMode('login');
+  <div class="panel">
+    <h2>حالة الدخول</h2>
+    <p id="status">جارٍ التحقق من الحساب...</p>
+    <button id="logoutBtn" class="secondary hidden">تسجيل الخروج</button>
+  </div>
+
+  <div id="dashboard" class="hidden">
+    <section class="panel">
+      <h2 id="formTitle">إضافة محتوى جديد</h2>
+
+      <form id="resourceForm">
+        <label>عنوان المحتوى</label>
+        <input id="title" required maxlength="150" placeholder="مثلاً: ملخص الوحدة الأولى">
+
+        <label>الصف</label>
+        <select id="grade" required>
+          <option value="">اختر الصف</option>
+          <option value="1">الأول</option>
+          <option value="2">الثاني</option>
+          <option value="3">الثالث</option>
+          <option value="4">الرابع</option>
+          <option value="5">الخامس</option>
+          <option value="6">السادس</option>
+          <option value="7">السابع</option>
+          <option value="8">الثامن</option>
+          <option value="9">التاسع</option>
+          <option value="10">العاشر</option>
+          <option value="11">الحادي عشر</option>
+        </select>
+
+        <label>المادة</label>
+        <select id="subject" required>
+          <option value="">اختر المادة</option>
+          <option>الرياضيات</option>
+          <option>اللغة العربية</option>
+          <option>اللغة الإنجليزية</option>
+          <option>الكيمياء</option>
+          <option>الفيزياء</option>
+          <option>الأحياء</option>
+          <option>التكنولوجيا</option>
+          <option>التربية الإسلامية</option>
+          <option>التاريخ</option>
+          <option>الجغرافيا</option>
+        </select>
+
+        <label>الفصل الدراسي</label>
+        <select id="semester" required>
+          <option value="1">الفصل الأول</option>
+          <option value="2">الفصل الثاني</option>
+        </select>
+
+        <label>نوع المحتوى</label>
+        <select id="type" required>
+          <option value="summaries">ملخص</option>
+          <option value="videos">فيديو</option>
+          <option value="tests">اختبار</option>
+        </select>
+
+        <label>رابط المحتوى</label>
+        <input id="url" type="url" placeholder="https://...">
+
+        <label>وصف المحتوى</label>
+        <textarea id="description" placeholder="اكتب وصفاً مختصراً"></textarea>
+
+        <button type="submit" id="saveBtn">إضافة المحتوى</button>
+        <button type="button" class="secondary hidden" id="cancelBtn">إلغاء التعديل</button>
+      </form>
+      <p id="message"></p>
+    </section>
+
+    <section class="panel">
+      <h2>المحتويات المضافة</h2>
+      <button id="refreshBtn" class="secondary">تحديث القائمة</button>
+      <div id="resourcesList">جارٍ تحميل المحتوى...</div>
+    </section>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
+<script>
+(async function () {
+  const status = document.getElementById("status");
+  const dashboard = document.getElementById("dashboard");
+  const message = document.getElementById("message");
+
+  if (!window.supabase || !window.MUTAFAWIQ_SUPABASE_URL ||
+      !window.MUTAFAWIQ_SUPABASE_KEY) {
+    status.textContent = "تعذر الاتصال بإعدادات Supabase.";
+    return;
+  }
+
+  const db = window.supabase.createClient(
+    window.MUTAFAWIQ_SUPABASE_URL,
+    window.MUTAFAWIQ_SUPABASE_KEY
+  );
+
+  let currentUser = null;
+  let editingId = null;
+
+  const $ = id => document.getElementById(id);
+
+  function notify(text, error = false) {
+    message.textContent = text;
+    message.style.color = error ? "#dc2626" : "#15803d";
+  }
+
+  async function checkAdmin() {
+    const { data: sessionData, error: sessionError } =
+      await db.auth.getSession();
+
+    if (sessionError || !sessionData.session) {
+      status.textContent = "سجّل الدخول من الصفحة الرئيسية أولاً، ثم ارجع إلى لوحة الإدارة.";
+      return;
+    }
+
+    currentUser = sessionData.session.user;
+
+    const { data, error } = await db
+      .from("admin_users")
+      .select("user_id")
+      .eq("user_id", currentUser.id)
+      .maybeSingle();
+
+    if (error) {
+      status.textContent = "تعذر التحقق من صلاحيات المدير: " + error.message;
+      return;
+    }
+
+    if (!data) {
+      status.textContent = "هذا الحساب لا يملك صلاحية إدارة الموقع.";
+      return;
+    }
+
+    status.textContent = "تم التحقق من صلاحية المدير.";
+    $("logoutBtn").classList.remove("hidden");
+    dashboard.classList.remove("hidden");
+    await loadResources();
+  }
+
+  async function loadResources() {
+    $("resourcesList").textContent = "جارٍ تحميل المحتوى...";
+
+    const { data, error } = await db
+      .from("resources")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      $("resourcesList").textContent = "حدث خطأ: " + error.message;
+      return;
+    }
+
+    if (!data.length) {
+      $("resourcesList").textContent = "لا يوجد محتوى مضاف حتى الآن.";
+      return;
+    }
+
+    $("resourcesList").replaceChildren();
+
+    const typeNames = {
+      summaries: "ملخص",
+      videos: "فيديو",
+      tests: "اختبار"
+    };
+
+    data.forEach(item => {
+      const card = document.createElement("div");
+      card.className = "resource";
+
+      const heading = document.createElement("h3");
+      heading.textContent = item.title;
+
+      const details = document.createElement("p");
+      details.textContent =
+        "الصف " + item.grade + " | " + item.subject +
+        " | الفصل " + item.semester + " | " +
+        (typeNames[item.type] || item.type);
+
+      const description = document.createElement("p");
+      description.textContent = item.description || "";
+
+      const edit = document.createElement("button");
+      edit.textContent = "تعديل";
+      edit.addEventListener("click", () => editResource(item));
+
+      const remove = document.createElement("button");
+      remove.textContent = "حذف";
+      remove.className = "danger";
+      remove.addEventListener("click", () => deleteResource(item.id));
+
+      card.append(heading, details, description, edit, remove);
+
+      if (item.url) {
+        const link = document.createElement("a");
+        link.href = item.url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "فتح المحتوى";
+        card.append(document.createElement("br"), link);
+      }
+
+      $("resourcesList").append(card);
+    });
+  }
+
+  function editResource(item) {
+    editingId = item.id;
+    $("title").value = item.title;
+    $("grade").value = String(item.grade);
+    $("subject").value = item.subject;
+    $("semester").value = String(item.semester);
+    $("type").value = item.type;
+    $("url").value = item.url || "";
+    $("description").value = item.description || "";
+    $("formTitle").textContent = "تعديل المحتوى";
+    $("saveBtn").textContent = "حفظ التعديلات";
+    $("cancelBtn").classList.remove("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function resetForm() {
+    editingId = null;
+    $("resourceForm").reset();
+    $("formTitle").textContent = "إضافة محتوى جديد";
+    $("saveBtn").textContent = "إضافة المحتوى";
+    $("cancelBtn").classList.add("hidden");
+  }
+
+  $("resourceForm").addEventListener("submit", async event => {
+    event.preventDefault();
+    notify("جارٍ الحفظ...");
+
+    const item = {
+      title: $("title").value.trim(),
+      grade: Number($("grade").value),
+      subject: $("subject").value,
+      semester: Number($("semester").value),
+      type: $("type").value,
+      url: $("url").value.trim() || null,
+      description: $("description").value.trim() || null
+    };
+
+    const result = editingId
+      ? await db.from("resources").update(item).eq("id", editingId)
+      : await db.from("resources").insert(item);
+
+    if (result.error) {
+      notify("تعذر الحفظ: " + result.error.message, true);
+      return;
+    }
+
+    notify(editingId ? "تم تعديل المحتوى بنجاح." : "تمت إضافة المحتوى بنجاح.");
+    resetForm();
+    await loadResources();
+  });
+
+  async function deleteResource(id) {
+    if (!confirm("هل أنت متأكد من حذف هذا المحتوى؟")) return;
+
+    const { error } = await db.from("resources").delete().eq("id", id);
+
+    if (error) {
+      notify("تعذر الحذف: " + error.message, true);
+      return;
+    }
+
+    notify("تم حذف المحتوى.");
+    await loadResources();
+  }
+
+  $("cancelBtn").addEventListener("click", resetForm);
+  $("refreshBtn").addEventListener("click", loadResources);
+
+  $("logoutBtn").addEventListener("click", async () => {
+    const { error } = await db.auth.signOut();
+    if (error) {
+      status.textContent = "تعذر تسجيل الخروج: " + error.message;
+      return;
+    }
+    window.location.href = "index.html";
+  });
+
+  await checkAdmin();
 })();
+</script>
+
+</body>
+</html>
