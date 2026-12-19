@@ -20,7 +20,7 @@
 
 .resource-filters {
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(2,minmax(0,1fr));
   gap:12px;
   margin:20px 0;
 }
@@ -85,7 +85,7 @@
   color:#4338ca;
   line-height:1.8;
 }
-.hidden {display:none}
+.hidden {display:none !important}
 
 @media(max-width:600px) {
   .resource-filters {grid-template-columns:1fr}
@@ -214,11 +214,6 @@ const branchBox = document.getElementById("branchBox");
 const subject = document.getElementById("subject");
 const semester = document.getElementById("semester");
 
-/*
-  قوائم المواد الأولية للصفوف.
-  يمكن مراجعتها وتعديلها حسب الخطة الدراسية المعتمدة لكل صف.
-*/
-
 const commonSubjects = {
   1: [
     "اللغة العربية",
@@ -337,19 +332,23 @@ const grade11Subjects = {
 function updateSubjects() {
   const selectedGrade = Number(grade.value);
 
+  // إظهار الفرع في الصف الحادي عشر فقط
   branchBox.classList.toggle("hidden", selectedGrade !== 11);
 
-  let subjects;
+  // اختيار قائمة المواد حسب الصف والفرع
+  let subjectsList = [];
 
   if (selectedGrade === 11) {
-    subjects = grade11Subjects[branch.value];
+    subjectsList = grade11Subjects[branch.value] || [];
   } else {
-    subjects = commonSubjects[selectedGrade] || [];
+    subjectsList = commonSubjects[selectedGrade] || [];
   }
 
-  subject.replaceChildren();
+  // حذف المواد القديمة
+  subject.innerHTML = "";
 
-  subjects.forEach(name => {
+  // إضافة المواد الجديدة
+  subjectsList.forEach(name => {
     const option = document.createElement("option");
     option.value = name;
     option.textContent = name;
@@ -362,13 +361,17 @@ function updateSubjects() {
 function updateResources() {
   if (!subject.value) return;
 
-  const params =
-    "?grade=" + encodeURIComponent(grade.value) +
-    "&subject=" + encodeURIComponent(subject.value) +
-    "&semester=" + encodeURIComponent(semester.value);
+  const params = new URLSearchParams();
 
-  const branchText =
-    Number(grade.value) === 11
+  params.set("grade", grade.value);
+  params.set("subject", subject.value);
+  params.set("semester", semester.value);
+
+  if (Number(grade.value) === 11) {
+    params.set("branch", branch.value);
+  }
+
+  const branchText = Number(grade.value) === 11
     ? " | الفرع: " + branch.options[branch.selectedIndex].text
     : "";
 
@@ -380,21 +383,31 @@ function updateResources() {
     (semester.value === "1" ? "الأول" : "الثاني") +
     branchText;
 
+  const query = params.toString();
+
   document.getElementById("summariesLink").href =
-    "subject.html" + params + "&section=summaries";
+    "subject.html?" + query + "&section=summaries";
 
   document.getElementById("videosLink").href =
-    "subject.html" + params + "&section=videos";
+    "subject.html?" + query + "&section=videos";
 
   document.getElementById("testsLink").href =
-    "subject.html" + params + "&section=tests";
+    "subject.html?" + query + "&section=tests";
 }
 
+// عند تغيير الصف
 grade.addEventListener("change", updateSubjects);
+
+// عند تغيير الفرع
 branch.addEventListener("change", updateSubjects);
+
+// عند تغيير المادة
 subject.addEventListener("change", updateResources);
+
+// عند تغيير الفصل
 semester.addEventListener("change", updateResources);
 
+// تشغيل الصفحة أول مرة
 updateSubjects();
 </script>
 
