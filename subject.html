@@ -16,7 +16,6 @@
   margin:25px 0;
 }
 .lesson-hero h1 {margin:10px 0}
-
 .semester-card,.content-section {
   background:white;
   padding:22px;
@@ -26,7 +25,6 @@
   scroll-margin-top:90px;
 }
 .semester-card h2,.content-section h2 {margin-top:0}
-
 .lesson-links {
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
@@ -46,10 +44,7 @@
   background:var(--purple);
   color:white;
 }
-.content-list {
-  display:grid;
-  gap:12px;
-}
+.content-list {display:grid;gap:12px}
 .resource-item {
   border:1px solid var(--line);
   border-radius:13px;
@@ -167,6 +162,9 @@
   <p>مُتفَوّق | معًا نحو التميز</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+
 <script>
 const params = new URLSearchParams(location.search);
 
@@ -183,7 +181,12 @@ const names = {
   social:"الدراسات الاجتماعية",
   technology:"التكنولوجيا",
   art:"التربية الفنية",
-  sports:"التربية الرياضية"
+  sports:"التربية الرياضية",
+  chemistry:"الكيمياء",
+  physics:"الفيزياء",
+  biology:"الأحياء",
+  history:"التاريخ",
+  geography:"الجغرافيا"
 };
 
 const grades = [
@@ -194,120 +197,157 @@ const grades = [
 
 const subjectName = names[subject] || subject || "المادة الدراسية";
 
-document.getElementById("subjectTitle").textContent=subjectName;
+document.getElementById("subjectTitle").textContent = subjectName;
 
 document.getElementById("gradeTitle").textContent =
   grade >= 1 && grade <= 11
-  ? "الصف "+grades[grade-1]
+  ? "الصف " + grades[grade-1]
   : "يرجى اختيار الصف";
 
-document.title=subjectName+" | مُتفَوّق";
+document.title = subjectName + " | مُتفَوّق";
 
 document.getElementById("selectionNote").textContent =
-  "المادة: "+subjectName+
-  " | الصف: "+(grades[grade-1] || "غير محدد")+
-  (semester ? " | الفصل: "+semester : "");
+  "المادة: " + subjectName +
+  " | الصف: " + (grades[grade-1] || "غير محدد") +
+  (semester ? " | الفصل: " + semester : "");
 
-/*
-  لإضافة محتوى حقيقي:
-  ضع بيانات الملخصات والفيديوهات والاختبارات هنا.
-  غيّر grade وsubject وsemester حسب المحتوى.
-*/
+const containers = {};
 
-const resources = [
-  /*
-  مثال لإضافة ملخص:
-
-  {
-    grade:11,
-    subject:"الكيمياء",
-    semester:1,
-    type:"summaries",
-    title:"ملخص الوحدة الأولى",
-    url:"files/chemistry-summary.pdf"
-  },
-
-  مثال لإضافة فيديو:
-
-  {
-    grade:11,
-    subject:"الكيمياء",
-    semester:1,
-    type:"videos",
-    title:"شرح الوحدة الأولى",
-    url:"https://www.youtube.com/watch?v=VIDEO_ID"
-  },
-
-  مثال لإضافة اختبار:
-
-  {
-    grade:11,
-    subject:"الكيمياء",
-    semester:1,
-    type:"tests",
-    title:"اختبار الوحدة الأولى",
-    url:""
-  }
-  */
-];
-
-function renderResources(type,semesterNumber){
-
-  const container=document.getElementById(
-    "list-"+type+semesterNumber
-  );
-
-  const filtered=resources.filter(item=>
-    item.grade===grade &&
-    item.subject===subjectName &&
-    item.semester===semesterNumber &&
-    item.type===type
-  );
-
-  if(filtered.length===0){
-    container.innerHTML=
-      '<p class="empty-message">سيتم إضافة المحتوى التعليمي قريباً.</p>';
-    return;
-  }
-
-  container.innerHTML=filtered.map(item=>`
-    <div class="resource-item">
-      <div>
-        <strong>${escapeHTML(item.title)}</strong>
-        <p>${subjectName} - الفصل ${semesterNumber}</p>
-      </div>
-      ${
-        item.url
-        ? `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener">فتح المحتوى</a>`
-        : `<span class="empty-message">قريباً</span>`
-      }
-    </div>
-  `).join("");
-}
-
-function escapeHTML(value){
-  return String(value).replace(/[&<>"']/g,char=>({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#39;"
-  })[char]);
-}
-
-[1,2].forEach(sem=>{
-  ["summaries","videos","tests"].forEach(type=>{
-    renderResources(type,sem);
+[1,2].forEach(sem => {
+  ["summaries","videos","tests"].forEach(type => {
+    const container = document.getElementById(
+      "list-" + type + sem
+    );
+    containers[type + sem] = container;
+    container.textContent = "جارٍ تحميل المحتوى...";
   });
 });
 
-/* فتح القسم المطلوب عند القدوم من صفحة المصادر */
-const section=params.get("section");
+function showMessage(container, text) {
+  const p = document.createElement("p");
+  p.className = "empty-message";
+  p.textContent = text;
+  container.replaceChildren(p);
+}
 
-if(["summaries","videos","tests"].includes(section)){
-  const target=document.getElementById(section+(semester || "1"));
-  if(target){
-    setTimeout(()=>target.scrollIntoView({behavior:"smooth"}),200);
+function safeLink(value) {
+  if (!value) return null;
+
+  try {
+    const url = new URL(value);
+    if (url.protocol === "https:" || url.protocol === "http:") {
+      return url.href;
+    }
+  } catch (error) {}
+
+  return null;
+}
+
+function renderResources(resources) {
+  [1,2].forEach(sem => {
+    ["summaries","videos","tests"].forEach(type => {
+      const container = containers[type + sem];
+
+      const filtered = resources.filter(item =>
+        Number(item.grade) === grade &&
+        item.subject === subjectName &&
+        Number(item.semester) === sem &&
+        item.type === type
+      );
+
+      if (filtered.length === 0) {
+        showMessage(container, "سيتم إضافة المحتوى التعليمي قريباً.");
+        return;
+      }
+
+      container.replaceChildren();
+
+      filtered.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "resource-item";
+
+        const info = document.createElement("div");
+
+        const title = document.createElement("strong");
+        title.textContent = item.title;
+
+        const description = document.createElement("p");
+        description.textContent =
+          item.description ||
+          subjectName + " - الفصل " + sem;
+
+        info.append(title, description);
+        card.append(info);
+
+        const url = safeLink(item.url);
+
+        if (url) {
+          const link = document.createElement("a");
+          link.href = url;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "فتح المحتوى";
+          card.append(link);
+        } else {
+          const note = document.createElement("span");
+          note.className = "empty-message";
+          note.textContent = "الرابط غير متوفر حالياً";
+          card.append(note);
+        }
+
+        container.append(card);
+      });
+    });
+  });
+}
+
+async function loadResources() {
+  if (
+    !window.supabase ||
+    !window.MUTAFAWIQ_SUPABASE_URL ||
+    !window.MUTAFAWIQ_SUPABASE_KEY
+  ) {
+    Object.values(containers).forEach(container =>
+      showMessage(container, "تعذر الاتصال بقاعدة البيانات.")
+    );
+    return;
+  }
+
+  const db = window.supabase.createClient(
+    window.MUTAFAWIQ_SUPABASE_URL,
+    window.MUTAFAWIQ_SUPABASE_KEY
+  );
+
+  const { data, error } = await db
+    .from("resources")
+    .select("id,title,grade,subject,semester,type,url,description")
+    .eq("grade", grade)
+    .eq("subject", subjectName)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    Object.values(containers).forEach(container =>
+      showMessage(container, "حدث خطأ أثناء تحميل المحتوى. حاول لاحقاً.")
+    );
+    console.error("Supabase error:", error);
+    return;
+  }
+
+  renderResources(data || []);
+}
+
+loadResources();
+
+/* فتح القسم المطلوب عند القدوم من صفحة المصادر */
+const section = params.get("section");
+
+if (["summaries","videos","tests"].includes(section)) {
+  const target = document.getElementById(section + (semester || "1"));
+
+  if (target) {
+    setTimeout(() => {
+      target.scrollIntoView({ behavior:"smooth" });
+    }, 500);
   }
 }
 </script>
