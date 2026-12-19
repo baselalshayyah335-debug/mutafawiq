@@ -1,81 +1,92 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#4338ca">
-  <title>المادة الدراسية | مُتفَوّق</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#4338ca">
+<title>المادة الدراسية | مُتفَوّق</title>
+<link rel="stylesheet" href="styles.css">
 
-  <style>
-    .lesson-hero {
-      background: linear-gradient(120deg,#28216f,#5146d2,#766ef0);
-      color: white;
-      padding: 30px;
-      border-radius: 22px;
-      margin-bottom: 25px;
-    }
+<style>
+.lesson-hero {
+  background:linear-gradient(120deg,#28216f,#5146d2,#766ef0);
+  color:white;
+  padding:30px;
+  border-radius:22px;
+  margin:25px 0;
+}
+.lesson-hero h1 {margin:10px 0}
 
-    .semester-card {
-      background: white;
-      padding: 22px;
-      border: 1px solid var(--line);
-      border-radius: 17px;
-      margin-bottom: 20px;
-    }
+.semester-card,.content-section {
+  background:white;
+  padding:22px;
+  border:1px solid var(--line);
+  border-radius:17px;
+  margin-bottom:20px;
+  scroll-margin-top:90px;
+}
+.semester-card h2,.content-section h2 {margin-top:0}
 
-    .semester-card h2 {
-      margin-top: 0;
-      color: var(--ink);
-    }
-
-    .lesson-links {
-      display: grid;
-      grid-template-columns: repeat(auto-fit,minmax(130px,1fr));
-      gap: 12px;
-    }
-
-    .lesson-links a {
-      display: block;
-      background: var(--pale);
-      color: var(--purple);
-      padding: 15px 10px;
-      border-radius: 12px;
-      text-decoration: none;
-      font-weight: 700;
-      text-align: center;
-    }
-
-    .lesson-links a:hover {
-      background: var(--purple);
-      color: white;
-    }
-
-    .content-section {
-      background: white;
-      padding: 22px;
-      border: 1px solid var(--line);
-      border-radius: 17px;
-      margin-bottom: 18px;
-      scroll-margin-top: 90px;
-    }
-
-    .content-section h2 {
-      color: var(--ink);
-      margin-top: 0;
-    }
-
-    .empty-message {
-      color: var(--muted);
-      line-height: 1.8;
-    }
-
-    .back-link {
-      color: white;
-      text-decoration: none;
-      font-weight: bold;
-    }
-  </style>
+.lesson-links {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:12px;
+}
+.lesson-links a {
+  display:block;
+  background:var(--pale);
+  color:var(--purple);
+  padding:14px 10px;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:700;
+  text-align:center;
+}
+.lesson-links a:hover {
+  background:var(--purple);
+  color:white;
+}
+.content-list {
+  display:grid;
+  gap:12px;
+}
+.resource-item {
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:15px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+}
+.resource-item p {
+  margin:5px 0 0;
+  color:var(--muted);
+  font-size:13px;
+}
+.resource-item a {
+  background:var(--purple);
+  color:white;
+  text-decoration:none;
+  padding:9px 15px;
+  border-radius:9px;
+}
+.empty-message {
+  color:var(--muted);
+  line-height:1.8;
+}
+.selection-note {
+  background:var(--pale);
+  color:var(--purple);
+  padding:14px;
+  border-radius:12px;
+  margin-bottom:20px;
+}
+@media(max-width:500px) {
+  .resource-item {align-items:flex-start}
+}
+</style>
 </head>
 
 <body>
@@ -85,81 +96,70 @@
     <img src="icon-512.png.png" alt="شعار مُتفَوّق">
     <span>مُتفَوّق</span>
   </a>
-
   <a href="grades.html" class="home-link">الصفوف ←</a>
 </header>
 
 <main class="container">
 
-  <section class="lesson-hero">
-    <p>المنهاج الفلسطيني</p>
-    <h1 id="subjectTitle">المادة الدراسية</h1>
-    <p id="gradeTitle"></p>
-  </section>
+<section class="lesson-hero">
+  <p>المنهاج الفلسطيني</p>
+  <h1 id="subjectTitle">المادة الدراسية</h1>
+  <p id="gradeTitle"></p>
+</section>
 
-  <section class="semester-card">
-    <h2>الفصل الدراسي الأول</h2>
-    <div class="lesson-links">
-      <a href="#summaries1">📚 الملخصات</a>
-      <a href="#videos1">🎬 الفيديوهات</a>
-      <a href="#tests1">📝 الاختبارات</a>
-    </div>
-  </section>
+<div class="selection-note" id="selectionNote"></div>
 
-  <section class="semester-card">
-    <h2>الفصل الدراسي الثاني</h2>
-    <div class="lesson-links">
-      <a href="#summaries2">📚 الملخصات</a>
-      <a href="#videos2">🎬 الفيديوهات</a>
-      <a href="#tests2">📝 الاختبارات</a>
-    </div>
-  </section>
-
+<section class="semester-card">
   <h2>الفصل الدراسي الأول</h2>
+  <div class="lesson-links">
+    <a href="#summaries1">📚 الملخصات</a>
+    <a href="#videos1">🎬 الفيديوهات</a>
+    <a href="#tests1">📝 الاختبارات</a>
+  </div>
+</section>
 
-  <section class="content-section" id="summaries1">
-    <h2>📚 ملخصات الفصل الأول</h2>
-    <p class="empty-message">
-      سيتم إضافة ملخصات المادة بصيغة PDF هنا.
-    </p>
-  </section>
-
-  <section class="content-section" id="videos1">
-    <h2>🎬 فيديوهات الفصل الأول</h2>
-    <p class="empty-message">
-      سيتم إضافة شروحات المنهاج الفلسطيني هنا.
-    </p>
-  </section>
-
-  <section class="content-section" id="tests1">
-    <h2>📝 اختبارات الفصل الأول</h2>
-    <p class="empty-message">
-      سيتم إضافة الاختبارات التفاعلية هنا.
-    </p>
-  </section>
-
+<section class="semester-card">
   <h2>الفصل الدراسي الثاني</h2>
+  <div class="lesson-links">
+    <a href="#summaries2">📚 الملخصات</a>
+    <a href="#videos2">🎬 الفيديوهات</a>
+    <a href="#tests2">📝 الاختبارات</a>
+  </div>
+</section>
 
-  <section class="content-section" id="summaries2">
-    <h2>📚 ملخصات الفصل الثاني</h2>
-    <p class="empty-message">
-      سيتم إضافة ملخصات المادة بصيغة PDF هنا.
-    </p>
-  </section>
+<h2>الفصل الدراسي الأول</h2>
 
-  <section class="content-section" id="videos2">
-    <h2>🎬 فيديوهات الفصل الثاني</h2>
-    <p class="empty-message">
-      سيتم إضافة شروحات المنهاج الفلسطيني هنا.
-    </p>
-  </section>
+<section class="content-section" id="summaries1">
+  <h2>📚 ملخصات الفصل الأول</h2>
+  <div class="content-list" id="list-summaries1"></div>
+</section>
 
-  <section class="content-section" id="tests2">
-    <h2>📝 اختبارات الفصل الثاني</h2>
-    <p class="empty-message">
-      سيتم إضافة الاختبارات التفاعلية هنا.
-    </p>
-  </section>
+<section class="content-section" id="videos1">
+  <h2>🎬 فيديوهات الفصل الأول</h2>
+  <div class="content-list" id="list-videos1"></div>
+</section>
+
+<section class="content-section" id="tests1">
+  <h2>📝 اختبارات الفصل الأول</h2>
+  <div class="content-list" id="list-tests1"></div>
+</section>
+
+<h2>الفصل الدراسي الثاني</h2>
+
+<section class="content-section" id="summaries2">
+  <h2>📚 ملخصات الفصل الثاني</h2>
+  <div class="content-list" id="list-summaries2"></div>
+</section>
+
+<section class="content-section" id="videos2">
+  <h2>🎬 فيديوهات الفصل الثاني</h2>
+  <div class="content-list" id="list-videos2"></div>
+</section>
+
+<section class="content-section" id="tests2">
+  <h2>📝 اختبارات الفصل الثاني</h2>
+  <div class="content-list" id="list-tests2"></div>
+</section>
 
 </main>
 
@@ -172,43 +172,144 @@ const params = new URLSearchParams(location.search);
 
 const grade = Number(params.get("grade"));
 const subject = params.get("subject");
+const semester = params.get("semester");
 
 const names = {
-  arabic: "اللغة العربية",
-  english: "اللغة الإنجليزية",
-  math: "الرياضيات",
-  science: "العلوم",
-  islamic: "التربية الإسلامية",
-  social: "الدراسات الاجتماعية",
-  technology: "التكنولوجيا",
-  art: "التربية الفنية",
-  sports: "التربية الرياضية"
+  arabic:"اللغة العربية",
+  english:"اللغة الإنجليزية",
+  math:"الرياضيات",
+  science:"العلوم",
+  islamic:"التربية الإسلامية",
+  social:"الدراسات الاجتماعية",
+  technology:"التكنولوجيا",
+  art:"التربية الفنية",
+  sports:"التربية الرياضية"
 };
 
 const grades = [
-  "الأول",
-  "الثاني",
-  "الثالث",
-  "الرابع",
-  "الخامس",
-  "السادس",
-  "السابع",
-  "الثامن",
-  "التاسع",
-  "العاشر",
+  "الأول","الثاني","الثالث","الرابع","الخامس",
+  "السادس","السابع","الثامن","التاسع","العاشر",
   "الحادي عشر"
 ];
 
-document.getElementById("subjectTitle").textContent =
-  names[subject] || "المادة الدراسية";
+const subjectName = names[subject] || subject || "المادة الدراسية";
+
+document.getElementById("subjectTitle").textContent=subjectName;
 
 document.getElementById("gradeTitle").textContent =
   grade >= 1 && grade <= 11
-    ? "الصف " + grades[grade - 1]
-    : "يرجى اختيار الصف من صفحة الصفوف";
+  ? "الصف "+grades[grade-1]
+  : "يرجى اختيار الصف";
 
-document.title =
-  (names[subject] || "المادة الدراسية") + " | مُتفَوّق";
+document.title=subjectName+" | مُتفَوّق";
+
+document.getElementById("selectionNote").textContent =
+  "المادة: "+subjectName+
+  " | الصف: "+(grades[grade-1] || "غير محدد")+
+  (semester ? " | الفصل: "+semester : "");
+
+/*
+  لإضافة محتوى حقيقي:
+  ضع بيانات الملخصات والفيديوهات والاختبارات هنا.
+  غيّر grade وsubject وsemester حسب المحتوى.
+*/
+
+const resources = [
+  /*
+  مثال لإضافة ملخص:
+
+  {
+    grade:11,
+    subject:"الكيمياء",
+    semester:1,
+    type:"summaries",
+    title:"ملخص الوحدة الأولى",
+    url:"files/chemistry-summary.pdf"
+  },
+
+  مثال لإضافة فيديو:
+
+  {
+    grade:11,
+    subject:"الكيمياء",
+    semester:1,
+    type:"videos",
+    title:"شرح الوحدة الأولى",
+    url:"https://www.youtube.com/watch?v=VIDEO_ID"
+  },
+
+  مثال لإضافة اختبار:
+
+  {
+    grade:11,
+    subject:"الكيمياء",
+    semester:1,
+    type:"tests",
+    title:"اختبار الوحدة الأولى",
+    url:""
+  }
+  */
+];
+
+function renderResources(type,semesterNumber){
+
+  const container=document.getElementById(
+    "list-"+type+semesterNumber
+  );
+
+  const filtered=resources.filter(item=>
+    item.grade===grade &&
+    item.subject===subjectName &&
+    item.semester===semesterNumber &&
+    item.type===type
+  );
+
+  if(filtered.length===0){
+    container.innerHTML=
+      '<p class="empty-message">سيتم إضافة المحتوى التعليمي قريباً.</p>';
+    return;
+  }
+
+  container.innerHTML=filtered.map(item=>`
+    <div class="resource-item">
+      <div>
+        <strong>${escapeHTML(item.title)}</strong>
+        <p>${subjectName} - الفصل ${semesterNumber}</p>
+      </div>
+      ${
+        item.url
+        ? `<a href="${escapeHTML(item.url)}" target="_blank" rel="noopener">فتح المحتوى</a>`
+        : `<span class="empty-message">قريباً</span>`
+      }
+    </div>
+  `).join("");
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
+}
+
+[1,2].forEach(sem=>{
+  ["summaries","videos","tests"].forEach(type=>{
+    renderResources(type,sem);
+  });
+});
+
+/* فتح القسم المطلوب عند القدوم من صفحة المصادر */
+const section=params.get("section");
+
+if(["summaries","videos","tests"].includes(section)){
+  const target=document.getElementById(section+(semester || "1"));
+  if(target){
+    setTimeout(()=>target.scrollIntoView({behavior:"smooth"}),200);
+  }
+}
 </script>
 
 </body>
