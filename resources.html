@@ -32,7 +32,11 @@
   background:white;
   font-family:inherit;
 }
-
+.filter-item label {
+  display:block;
+  margin-bottom:7px;
+  font-weight:700;
+}
 .resource-grid {
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
@@ -74,10 +78,6 @@
   font-family:inherit;
   font-weight:bold;
 }
-.resource-button.disabled {
-  background:#e9eaf2;
-  color:#68728a;
-}
 .resources-note {
   padding:15px;
   border-radius:13px;
@@ -85,6 +85,8 @@
   color:#4338ca;
   line-height:1.8;
 }
+.hidden {display:none}
+
 @media(max-width:600px) {
   .resource-filters {grid-template-columns:1fr}
 }
@@ -112,37 +114,45 @@
 <h2>اختر الصف والمادة</h2>
 
 <div class="resource-filters">
-  <select id="grade">
-    <option value="11">الصف الحادي عشر</option>
-    <option value="1">الصف الأول</option>
-    <option value="2">الصف الثاني</option>
-    <option value="3">الصف الثالث</option>
-    <option value="4">الصف الرابع</option>
-    <option value="5">الصف الخامس</option>
-    <option value="6">الصف السادس</option>
-    <option value="7">الصف السابع</option>
-    <option value="8">الصف الثامن</option>
-    <option value="9">الصف التاسع</option>
-    <option value="10">الصف العاشر</option>
-  </select>
 
-  <select id="subject">
-    <option value="الرياضيات">الرياضيات</option>
-    <option value="الكيمياء">الكيمياء</option>
-    <option value="الفيزياء">الفيزياء</option>
-    <option value="الأحياء">الأحياء</option>
-    <option value="اللغة العربية">اللغة العربية</option>
-    <option value="اللغة الإنجليزية">اللغة الإنجليزية</option>
-    <option value="العلوم">العلوم</option>
-    <option value="التربية الإسلامية">التربية الإسلامية</option>
-    <option value="التكنولوجيا">التكنولوجيا</option>
-    <option value="الدراسات الاجتماعية">الدراسات الاجتماعية</option>
-  </select>
+  <div class="filter-item">
+    <label for="grade">الصف الدراسي</label>
+    <select id="grade">
+      <option value="1">الصف الأول</option>
+      <option value="2">الصف الثاني</option>
+      <option value="3">الصف الثالث</option>
+      <option value="4">الصف الرابع</option>
+      <option value="5">الصف الخامس</option>
+      <option value="6">الصف السادس</option>
+      <option value="7">الصف السابع</option>
+      <option value="8">الصف الثامن</option>
+      <option value="9">الصف التاسع</option>
+      <option value="10">الصف العاشر</option>
+      <option value="11" selected>الصف الحادي عشر</option>
+    </select>
+  </div>
 
-  <select id="semester">
-    <option value="1">الفصل الأول</option>
-    <option value="2">الفصل الثاني</option>
-  </select>
+  <div class="filter-item hidden" id="branchBox">
+    <label for="branch">الفرع الدراسي</label>
+    <select id="branch">
+      <option value="scientific">العلمي</option>
+      <option value="literary">الأدبي</option>
+    </select>
+  </div>
+
+  <div class="filter-item">
+    <label for="subject">المادة الدراسية</label>
+    <select id="subject"></select>
+  </div>
+
+  <div class="filter-item">
+    <label for="semester">الفصل الدراسي</label>
+    <select id="semester">
+      <option value="1">الفصل الأول</option>
+      <option value="2">الفصل الثاني</option>
+    </select>
+  </div>
+
 </div>
 
 <div class="resources-note" id="selection">
@@ -198,37 +208,194 @@
 </footer>
 
 <script>
-const grade=document.getElementById("grade");
-const subject=document.getElementById("subject");
-const semester=document.getElementById("semester");
+const grade = document.getElementById("grade");
+const branch = document.getElementById("branch");
+const branchBox = document.getElementById("branchBox");
+const subject = document.getElementById("subject");
+const semester = document.getElementById("semester");
 
-function updateResources(){
+/*
+  قوائم المواد الأولية للصفوف.
+  يمكن مراجعتها وتعديلها حسب الخطة الدراسية المعتمدة لكل صف.
+*/
 
-  const params =
-    "?grade="+encodeURIComponent(grade.value)+
-    "&subject="+encodeURIComponent(subject.value)+
-    "&semester="+encodeURIComponent(semester.value);
+const commonSubjects = {
+  1: [
+    "اللغة العربية",
+    "اللغة الإنجليزية",
+    "الرياضيات",
+    "التربية الإسلامية",
+    "التربية الوطنية والحياتية"
+  ],
+  2: [
+    "اللغة العربية",
+    "اللغة الإنجليزية",
+    "الرياضيات",
+    "التربية الإسلامية",
+    "التربية الوطنية والحياتية"
+  ],
+  3: [
+    "اللغة العربية",
+    "اللغة الإنجليزية",
+    "الرياضيات",
+    "العلوم",
+    "التربية الإسلامية",
+    "التربية الاجتماعية والوطنية"
+  ],
+  4: [
+    "اللغة العربية",
+    "اللغة الإنجليزية",
+    "الرياضيات",
+    "العلوم",
+    "التربية الإسلامية",
+    "الدراسات الاجتماعية",
+    "التكنولوجيا"
+  ],
+  5: [
+    "اللغة العربية",
+    "اللغة الإنجليزية",
+    "الرياضيات",
+    "العلوم",
+    "التربية الإسلامية",
+    "الدراسات الاجتماعية",
+    "التكنولوجيا"
+  ],
+  6: [
+    "اللغة العربية",
+    "اللغة الإنجليزية",
+    "الرياضيات",
+    "العلوم",
+    "التربية الإسلامية",
+    "الدراسات الاجتماعية",
+    "التكنولوجيا"
+  ],
+  7: [
+    "اللغة العربية",
+    "اللغة الإنجليزية",
+    "الرياضيات",
+    "العلوم",
+    "التربية الإسلامية",
+    "الدراسات الاجتماعية",
+    "التكنولوجيا"
+  ],
+  8: [
+    "اللغة العربية",
+    "اللغة الإنجليزية",
+    "الرياضيات",
+    "العلوم",
+    "التربية الإسلامية",
+    "الدراسات الاجتماعية",
+    "التكنولوجيا"
+  ],
+  9: [
+    "اللغة العربية",
+    "اللغة الإنجليزية",
+    "الرياضيات",
+    "العلوم",
+    "التربية الإسلامية",
+    "الدراسات الاجتماعية",
+    "التكنولوجيا"
+  ],
+  10: [
+    "اللغة العربية",
+    "اللغة الإنجليزية",
+    "الرياضيات",
+    "العلوم الحياتية",
+    "الفيزياء",
+    "الكيمياء",
+    "التربية الإسلامية",
+    "التاريخ",
+    "الجغرافيا",
+    "التكنولوجيا"
+  ]
+};
 
-  document.getElementById("selection").textContent =
-    "المصادر المختارة: الصف "+grade.options[grade.selectedIndex].text+
-    " | "+subject.value+
-    " | الفصل "+(semester.value==="1"?"الأول":"الثاني");
+const grade11Subjects = {
+  scientific: [
+    "التربية الإسلامية",
+    "اللغة العربية",
+    "اللغة الإنجليزية",
+    "الرياضيات",
+    "الفيزياء",
+    "الكيمياء",
+    "العلوم الحياتية",
+    "تكنولوجيا المعلومات"
+  ],
 
-  document.getElementById("summariesLink").href =
-    "subject.html"+params+"&section=summaries";
+  literary: [
+    "التربية الإسلامية",
+    "اللغة العربية",
+    "اللغة الإنجليزية",
+    "الرياضيات",
+    "الثقافة العلمية",
+    "الدراسات التاريخية",
+    "الدراسات الجغرافية",
+    "تكنولوجيا المعلومات"
+  ]
+};
 
-  document.getElementById("videosLink").href =
-    "subject.html"+params+"&section=videos";
+function updateSubjects() {
+  const selectedGrade = Number(grade.value);
 
-  document.getElementById("testsLink").href =
-    "subject.html"+params+"&section=tests";
+  branchBox.classList.toggle("hidden", selectedGrade !== 11);
+
+  let subjects;
+
+  if (selectedGrade === 11) {
+    subjects = grade11Subjects[branch.value];
+  } else {
+    subjects = commonSubjects[selectedGrade] || [];
+  }
+
+  subject.replaceChildren();
+
+  subjects.forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    subject.appendChild(option);
+  });
+
+  updateResources();
 }
 
-grade.addEventListener("change",updateResources);
-subject.addEventListener("change",updateResources);
-semester.addEventListener("change",updateResources);
+function updateResources() {
+  if (!subject.value) return;
 
-updateResources();
+  const params =
+    "?grade=" + encodeURIComponent(grade.value) +
+    "&subject=" + encodeURIComponent(subject.value) +
+    "&semester=" + encodeURIComponent(semester.value);
+
+  const branchText =
+    Number(grade.value) === 11
+    ? " | الفرع: " + branch.options[branch.selectedIndex].text
+    : "";
+
+  document.getElementById("selection").textContent =
+    "المصادر المختارة: " +
+    grade.options[grade.selectedIndex].text +
+    " | " + subject.value +
+    " | الفصل " +
+    (semester.value === "1" ? "الأول" : "الثاني") +
+    branchText;
+
+  document.getElementById("summariesLink").href =
+    "subject.html" + params + "&section=summaries";
+
+  document.getElementById("videosLink").href =
+    "subject.html" + params + "&section=videos";
+
+  document.getElementById("testsLink").href =
+    "subject.html" + params + "&section=tests";
+}
+
+grade.addEventListener("change", updateSubjects);
+branch.addEventListener("change", updateSubjects);
+subject.addEventListener("change", updateResources);
+semester.addEventListener("change", updateResources);
+
+updateSubjects();
 </script>
 
 </body>
