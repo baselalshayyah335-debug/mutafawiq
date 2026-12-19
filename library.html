@@ -15,45 +15,86 @@
   border-radius:22px;
   margin:25px 0;
 }
+.library-hero h1 {margin:0 0 10px}
+.library-hero p {margin:0;line-height:1.8}
+
+.library-stats {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+  margin-bottom:25px;
+}
+.library-stat {
+  background:white;
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  text-align:center;
+}
+.library-stat strong {
+  display:block;
+  font-size:22px;
+  color:var(--purple);
+}
+.library-stat small {color:var(--muted)}
+
 .library-controls {
   display:grid;
-  grid-template-columns:1fr 1fr;
+  grid-template-columns:repeat(3,1fr);
   gap:12px;
-  margin-bottom:22px;
+  margin:20px 0;
 }
-.library-controls select,
-.library-controls input {
+.library-controls input,
+.library-controls select {
   width:100%;
   padding:13px;
   border:1px solid var(--line);
   border-radius:12px;
   background:white;
   font-family:inherit;
+  min-width:0;
 }
+
+.filter-tabs {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.filter-tabs button {
+  border:1px solid var(--line);
+  background:white;
+  color:var(--ink);
+  border-radius:20px;
+  padding:9px 17px;
+  font-family:inherit;
+  cursor:pointer;
+}
+.filter-tabs button.active {
+  background:var(--purple);
+  color:white;
+}
+
 .library-grid {
   display:grid;
   grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:18px;
+  gap:17px;
 }
 .book-card {
   background:white;
   border:1px solid var(--line);
-  border-radius:18px;
-  padding:18px;
+  border-radius:17px;
+  padding:17px;
+  min-width:0;
 }
 .book-cover {
   height:125px;
-  background:linear-gradient(135deg,#e8e6ff,#c9c5ff);
   border-radius:13px;
+  background:linear-gradient(135deg,#e9e7ff,#c9c5ff);
   display:grid;
   place-items:center;
   font-size:48px;
-  margin-bottom:15px;
-}
-.book-card h3 {margin:8px 0}
-.book-card p {
-  color:var(--muted);
-  font-size:14px;
+  margin-bottom:14px;
 }
 .book-status {
   display:inline-block;
@@ -64,19 +105,25 @@
 }
 .free {background:#dcfce7;color:#166534}
 .paid {background:#fff0d5;color:#92400e}
+.book-card h3 {margin:12px 0 7px}
+.book-card p {
+  color:var(--muted);
+  font-size:13px;
+  margin:6px 0;
+}
 .book-button {
   display:block;
+  width:100%;
   text-align:center;
   padding:12px;
   border-radius:11px;
   background:var(--purple);
   color:white;
   text-decoration:none;
+  border:0;
+  font-family:inherit;
   font-weight:bold;
   margin-top:15px;
-  border:0;
-  width:100%;
-  font-family:inherit;
   cursor:pointer;
 }
 .book-button.disabled {
@@ -84,12 +131,24 @@
   color:#68728a;
   cursor:default;
 }
+.results-info {
+  color:var(--muted);
+  margin:15px 0;
+}
 .empty {
   text-align:center;
   padding:35px;
   color:var(--muted);
+  background:white;
+  border-radius:15px;
+  grid-column:1/-1;
 }
-@media(max-width:500px) {
+@media(max-width:650px) {
+  .library-controls {grid-template-columns:1fr 1fr}
+  .library-controls input {grid-column:1/-1}
+}
+@media(max-width:400px) {
+  .library-stats {grid-template-columns:1fr}
   .library-controls {grid-template-columns:1fr}
 }
 </style>
@@ -99,7 +158,7 @@
 
 <header class="topbar">
   <a href="./" class="brand">
-    <img src="icon-512.png.png" alt="مُتفَوّق">
+    <img src="icon-512.png.png" alt="شعار مُتفَوّق">
     <span>مُتفَوّق</span>
   </a>
   <a href="grades.html" class="home-link">الصفوف ←</a>
@@ -108,119 +167,242 @@
 <main class="container">
 
 <section class="library-hero">
+  <p>مكتبة المنهاج الفلسطيني</p>
   <h1>📚 مكتبة مُتفَوّق</h1>
-  <p>ملخصات وملازم المنهاج الفلسطيني في مكان واحد</p>
+  <p>كل ملازمك وملخصاتك الدراسية في مكان واحد.</p>
 </section>
 
-<h2>ابحث عن ملزمتك</h2>
-
-<div class="library-controls">
-  <select id="gradeFilter">
-    <option value="all">جميع الصفوف</option>
-    <option value="1">الأول</option>
-    <option value="2">الثاني</option>
-    <option value="3">الثالث</option>
-    <option value="4">الرابع</option>
-    <option value="5">الخامس</option>
-    <option value="6">السادس</option>
-    <option value="7">السابع</option>
-    <option value="8">الثامن</option>
-    <option value="9">التاسع</option>
-    <option value="10">العاشر</option>
-    <option value="11">الحادي عشر</option>
-  </select>
-
-  <select id="semesterFilter">
-    <option value="all">الفصلان الدراسيان</option>
-    <option value="1">الفصل الأول</option>
-    <option value="2">الفصل الثاني</option>
-  </select>
-
-  <input id="searchInput" type="search"
-    placeholder="ابحث عن ملزمة أو مادة...">
+<div class="library-stats">
+  <div class="library-stat">
+    <strong id="totalBooks">0</strong>
+    <small>ملزمة في المكتبة</small>
+  </div>
+  <div class="library-stat">
+    <strong id="freeBooks">0</strong>
+    <small>ملازم مجانية</small>
+  </div>
+  <div class="library-stat">
+    <strong id="paidBooks">0</strong>
+    <small>ملازم مدفوعة</small>
+  </div>
 </div>
 
-<div class="library-grid" id="booksGrid"></div>
+<section>
+  <h2>ابحث عن ملزمتك</h2>
+
+  <div class="library-controls">
+    <input id="searchInput" type="search"
+      placeholder="ابحث عن ملزمة أو مادة...">
+
+    <select id="gradeFilter">
+      <option value="all">جميع الصفوف</option>
+    </select>
+
+    <select id="semesterFilter">
+      <option value="all">الفصلان الدراسيان</option>
+      <option value="1">الفصل الأول</option>
+      <option value="2">الفصل الثاني</option>
+    </select>
+
+    <select id="subjectFilter">
+      <option value="all">جميع المواد</option>
+    </select>
+  </div>
+
+  <div class="filter-tabs">
+    <button class="active" data-type="all">الكل</button>
+    <button data-type="free">المجانية</button>
+    <button data-type="paid">المدفوعة</button>
+  </div>
+
+  <p class="results-info" id="resultsInfo"></p>
+
+  <div class="library-grid" id="booksGrid"></div>
+</section>
 
 </main>
 
 <footer>
-<p>مُتفَوّق | معًا نحو التميز</p>
+  <p>مُتفَوّق | معًا نحو التميز</p>
+  <p>منصة تعليمية لخدمة طلاب المنهاج الفلسطيني</p>
 </footer>
 
 <script>
-const books = [
-  {
-    title:"ملزمة الرياضيات",
-    subject:"الرياضيات",
-    grade:11,
-    semester:1,
-    type:"free",
-    file:""
-  },
-  {
-    title:"ملزمة الكيمياء",
-    subject:"الكيمياء",
-    grade:11,
-    semester:1,
-    type:"free",
-    file:""
-  },
-  {
-    title:"ملزمة اللغة العربية",
-    subject:"اللغة العربية",
-    grade:11,
-    semester:1,
-    type:"free",
-    file:""
-  }
+const grades = [
+  "الأول","الثاني","الثالث","الرابع","الخامس",
+  "السادس","السابع","الثامن","التاسع","العاشر",
+  "الحادي عشر"
 ];
 
-const grid=document.getElementById("booksGrid");
+const subjects = [
+  "اللغة العربية",
+  "اللغة الإنجليزية",
+  "الرياضيات",
+  "العلوم",
+  "التربية الإسلامية",
+  "الدراسات الاجتماعية",
+  "التكنولوجيا",
+  "التربية الفنية",
+  "التربية الرياضية",
+  "الكيمياء",
+  "الفيزياء",
+  "الأحياء"
+];
+
+/*
+  بيانات الملازم:
+  file = رابط ملف PDF
+  type = free أو paid
+
+  اترك file فارغاً حتى ترفع الملف الحقيقي.
+*/
+
+const books = [];
+
+for(let grade=1;grade<=11;grade++){
+  subjects.forEach(subject=>{
+    for(let semester=1;semester<=2;semester++){
+      books.push({
+        id:grade+"-"+subject+"-"+semester,
+        title:"ملزمة "+subject,
+        subject:subject,
+        grade:grade,
+        semester:semester,
+        type:"free",
+        file:""
+      });
+    }
+  });
+}
+
+/* إضافة الصفوف */
 const gradeFilter=document.getElementById("gradeFilter");
-const semesterFilter=document.getElementById("semesterFilter");
+
+grades.forEach((grade,index)=>{
+  const option=document.createElement("option");
+  option.value=index+1;
+  option.textContent="الصف "+grade;
+  gradeFilter.appendChild(option);
+});
+
+/* إضافة المواد */
+const subjectFilter=document.getElementById("subjectFilter");
+
+subjects.forEach(subject=>{
+  const option=document.createElement("option");
+  option.value=subject;
+  option.textContent=subject;
+  subjectFilter.appendChild(option);
+});
+
+let selectedType="all";
+
+const grid=document.getElementById("booksGrid");
 const searchInput=document.getElementById("searchInput");
+const semesterFilter=document.getElementById("semesterFilter");
 
 function renderBooks(){
+
   const grade=gradeFilter.value;
   const semester=semesterFilter.value;
+  const subject=subjectFilter.value;
   const search=searchInput.value.trim().toLowerCase();
 
   const filtered=books.filter(book=>{
-    return (grade==="all" || String(book.grade)===grade) &&
-    (semester==="all" || String(book.semester)===semester) &&
-    (book.title.toLowerCase().includes(search) ||
-     book.subject.toLowerCase().includes(search));
+
+    const matchGrade=grade==="all" || String(book.grade)===grade;
+
+    const matchSemester=semester==="all" ||
+      String(book.semester)===semester;
+
+    const matchSubject=subject==="all" ||
+      book.subject===subject;
+
+    const matchSearch=
+      book.title.toLowerCase().includes(search) ||
+      book.subject.toLowerCase().includes(search);
+
+    const matchType=selectedType==="all" ||
+      book.type===selectedType;
+
+    return matchGrade && matchSemester &&
+      matchSubject && matchSearch && matchType;
   });
 
-  if(!filtered.length){
-    grid.innerHTML='<div class="empty">لا توجد ملازم مطابقة للبحث حالياً.</div>';
+  document.getElementById("resultsInfo").textContent=
+    "عدد النتائج: "+filtered.length;
+
+  if(filtered.length===0){
+    grid.innerHTML=
+      '<div class="empty">لا توجد ملازم مطابقة لبحثك.</div>';
     return;
   }
 
   grid.innerHTML=filtered.map(book=>`
+
     <article class="book-card">
+
       <div class="book-cover">📚</div>
+
       <span class="book-status ${book.type}">
         ${book.type==="free"?"مجانية":"مدفوعة"}
       </span>
+
       <h3>${book.title}</h3>
+
+      <p>الصف ${grades[book.grade-1]}</p>
+
       <p>${book.subject}</p>
-      <p>الصف ${book.grade} | الفصل ${book.semester}</p>
+
+      <p>الفصل الدراسي ${book.semester}</p>
+
       ${
-        book.type==="free"
-        ? book.file
-          ? `<a class="book-button" href="${book.file}" target="_blank" rel="noopener">تحميل الملزمة</a>`
-          : `<span class="book-button disabled">قريباً</span>`
-        : `<span class="book-button disabled">قريباً</span>`
+        book.type==="free" && book.file
+        ? `<a class="book-button"
+             href="${book.file}"
+             target="_blank"
+             rel="noopener">
+             تحميل الملزمة
+           </a>`
+        : `<button class="book-button disabled" disabled>
+             ${book.type==="paid"?"الشراء قريباً":"الملزمة قريباً"}
+           </button>`
       }
+
     </article>
+
   `).join("");
 }
 
+/* البحث والتصفية */
+
 gradeFilter.addEventListener("change",renderBooks);
 semesterFilter.addEventListener("change",renderBooks);
+subjectFilter.addEventListener("change",renderBooks);
 searchInput.addEventListener("input",renderBooks);
+
+document.querySelectorAll(".filter-tabs button").forEach(button=>{
+  button.addEventListener("click",()=>{
+
+    document.querySelectorAll(".filter-tabs button")
+      .forEach(item=>item.classList.remove("active"));
+
+    button.classList.add("active");
+    selectedType=button.dataset.type;
+
+    renderBooks();
+  });
+});
+
+/* الإحصائيات */
+
+document.getElementById("totalBooks").textContent=books.length;
+
+document.getElementById("freeBooks").textContent=
+  books.filter(book=>book.type==="free").length;
+
+document.getElementById("paidBooks").textContent=
+  books.filter(book=>book.type==="paid").length;
 
 renderBooks();
 </script>
